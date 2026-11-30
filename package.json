@@ -39,7 +39,8 @@
     "react-icons": "^5.7.0",
     "react-server-dom-webpack": "^19.3.1",
     "sharp": "^0.35.5",
-    "vinext": "1.0.0-beta.12"
+    "vinext": "1.0.0-beta.12",
+    "yet-another-react-lightbox": "^3.33.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

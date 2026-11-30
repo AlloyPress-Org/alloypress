@@ -32,8 +32,13 @@ import { buildLinkAttrs, isInternalUrl } from "@/lib/linkRel";
 import { addUtm, addUtmToHtml } from "@/lib/utm";
 import PostImageSlot from "@/components/blogs/PostImageSlot";
 import type { ImageSlot } from "@/lib/api/imageSlots";
+import type { FallbackAd } from "@/lib/fallback-ads";
 
 import "./BlogPostView.css";
+import dynamic from "next/dynamic";
+import type { LightboxSlide } from "./ArticleLightbox";
+
+const ArticleLightbox = dynamic(() => import("./ArticleLightbox"), { ssr: false });
 type Props = {
   post: any;
   related: any[];
@@ -42,6 +47,7 @@ type Props = {
   categoryLabel?: string;
   subcategory?: { slug: string; label: string } | null;
   imageSlot?: ImageSlot | null;
+  fallbackAds?: FallbackAd[];
 };
 
 /* -------------------------------------------------------------------------- */
@@ -1319,7 +1325,10 @@ function RenderNode({
 
     return (
       <figure className="post-figure">
-        <div className="post-image-frame">
+        <div
+          className="post-image-frame"
+          data-zoom-src={f.linkUrl ? undefined : url}
+        >
           {f.linkUrl ? (
             <a
               {...buildLinkAttrs({
@@ -1954,12 +1963,17 @@ function ArticleRenderer({
   content,
   headingIds,
   afterTldr,
+  onImageClick,
 }: {
   content: any;
   headingIds: Map<any, string>;
   afterTldr?: ReactNode;
+  onImageClick?: (slides: LightboxSlide[], index: number) => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const onImageClickRef = useRef(onImageClick);
+  onImageClickRef.current = onImageClick;
+
   const children = normalizeArticleContent(content?.root?.children || []);
 
   const tldrIndex = children.findIndex(isTldrNode);
@@ -1988,6 +2002,40 @@ function ArticleRenderer({
     const onClick = async (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (!target) return;
+
+      /* ============================================================
+ * Image lightbox: article images only, never linked images
+ * ============================================================ */
+      const clickedImg = target.closest<HTMLImageElement>("img");
+
+      if (clickedImg && root.contains(clickedImg) && onImageClickRef.current) {
+        const isZoomable = (img: HTMLImageElement) => {
+          if (img.closest("a, button, .lite-youtube, .post-live-code")) return false;
+          const inFigure = img.closest(".post-image-frame[data-zoom-src]");
+          const inHtml = img.closest(".post-html-content");
+          if (!inFigure && !inHtml) return false;
+          return (img.naturalWidth || img.width) >= 200;
+        };
+
+        if (isZoomable(clickedImg)) {
+          e.preventDefault();
+
+          const images = Array.from(root.querySelectorAll<HTMLImageElement>("img")).filter(isZoomable);
+
+          const slides: LightboxSlide[] = images.map((img) => {
+            const frame = img.closest<HTMLElement>("[data-zoom-src]");
+            const caption = img.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+            return {
+              src: frame?.dataset.zoomSrc || img.currentSrc || img.src,
+              alt: img.alt || "",
+              description: caption || undefined,
+            };
+          });
+
+          onImageClickRef.current(slides, Math.max(0, images.indexOf(clickedImg)));
+          return;
+        }
+      }
 
       /* ============================================================
        * Generic script-free copy button: data-copy / data-copy-target
@@ -2546,6 +2594,7 @@ export default function BlogPostView({
   categoryLabel = "Blogs",
   subcategory = null,
   imageSlot = null,
+  fallbackAds = [],
 }: Props) {
   const [aiOpen, setAiOpen] =
     useState(false);
@@ -2557,6 +2606,7 @@ export default function BlogPostView({
     useState(false);
 
   const [badgeCopied, setBadgeCopied] = useState(false);
+  const [lightbox, setLightbox] = useState<{ slides: LightboxSlide[]; index: number } | null>(null);
 
   const [articleUrl, setArticleUrl] =
     useState("");
@@ -3136,6 +3186,7 @@ export default function BlogPostView({
                 content={post?.content}
                 headingIds={headingIds}
                 afterTldr={hasTldr ? <ImageSlotCarousel slot={imageSlot} device="mobile" /> : null}
+                onImageClick={(slides, index) => setLightbox({ slides, index })}
               />
 
               {/* Desktop-only featured badge banner (above Article tags) */}
@@ -3258,7 +3309,7 @@ export default function BlogPostView({
               </div>
 
               {/* Ad directly below Share Article */}
-              <AdSenseSidebar />
+              <AdSenseSidebar fallbacks={fallbackAds} />
 
               {AI_ENABLED && (
                 <div className="sidebar-card ai-tools-card">
@@ -3552,6 +3603,14 @@ export default function BlogPostView({
             </div>
           ) : null
         }
+
+        {lightbox ? (
+          <ArticleLightbox
+            slides={lightbox.slides}
+            index={lightbox.index}
+            onClose={() => setLightbox(null)}
+          />
+        ) : null}
       </main >
     </>
   );

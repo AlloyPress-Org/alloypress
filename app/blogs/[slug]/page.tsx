@@ -23,6 +23,7 @@ import { getImageSlot } from "@/lib/api/imageSlots";
 import { permanentRedirect } from "next/navigation";
 import { resolveRedirect } from "@/lib/redirects";
 import { getKnownPostSlugs } from "@/lib/known-slugs";
+import { getFallbackAds } from "@/lib/fallback-ads";
 
 // ============================================================
 // BREADCRUMB CONSTANTS
@@ -626,7 +627,7 @@ export default async function BlogPostPage({
   if (!isDraft && section?.slug === "tutorial") {
     permanentRedirect(`/tutorial/${post.slug}`);
   }
-  
+
   // ==========================================================
   // RELATED POSTS
   // ==========================================================
@@ -644,6 +645,11 @@ export default async function BlogPostPage({
 
   const articleImage =
     imageUrl(post.featuredImage);
+
+  const [imageSlot, fallbackAds] = await Promise.all([
+    getImageSlot(),
+    getFallbackAds(),
+  ]);
 
   const faqs = collectFaqs(post.content);
 
@@ -732,7 +738,8 @@ export default async function BlogPostPage({
           category={categorySlugValue}
           categoryLabel={categoryName}
           subcategory={subcategory}
-          imageSlot={await getImageSlot()}
+          imageSlot={imageSlot}
+          fallbackAds={fallbackAds}
         />
       )}
     </>

@@ -26,6 +26,7 @@ import { getImageSlot } from "@/lib/api/imageSlots";
 import { permanentRedirect } from "next/navigation";
 import { resolveRedirect } from "@/lib/redirects";
 import { getKnownPostSlugs } from "@/lib/known-slugs";
+import { getFallbackAds } from "@/lib/fallback-ads";
 
 // ============================================================
 // SITE
@@ -1060,6 +1061,11 @@ export default async function CategoryPostPage({
       post.featuredImage,
     );
 
+  const [imageSlot, fallbackAds] = await Promise.all([
+    getImageSlot(),
+    getFallbackAds(),
+  ]);
+
   // ==========================================================
   // CATEGORY LABEL
   // ==========================================================
@@ -1154,7 +1160,8 @@ export default async function CategoryPostPage({
         categoryLabel={
           categoryLabel
         }
-        imageSlot={await getImageSlot()}
+        imageSlot={imageSlot}
+        fallbackAds={fallbackAds}
       />
     </>
   );

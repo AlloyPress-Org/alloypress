@@ -14,6 +14,7 @@ import { SITE_URL } from "@/lib/seo/constants";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { createBreadcrumbSchema, createFAQSchema } from "@/lib/seo/schema";
 import { getTool, relatedTools } from "@/lib/tools/registry";
+import { getFallbackAds } from "@/lib/fallback-ads";
 
 /* =========================================================
    Content types (one object per tool, lives in its page.tsx)
@@ -160,7 +161,7 @@ function Tick() {
 
 const TOOL_AD_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_1;
 
-function ToolAd() {
+async function ToolAd() {
   const dev = process.env.NODE_ENV !== "production";
 
   if (!TOOL_AD_SLOT) {
@@ -172,9 +173,16 @@ function ToolAd() {
     ) : null;
   }
 
+  const fallbacks = await getFallbackAds();
+
   return (
     <aside className="tl-ad tl-ad--tall" aria-label="Advertisement">
-      <AdSlot slot={TOOL_AD_SLOT} className="ad--tool" />
+      <AdSlot
+        slot={TOOL_AD_SLOT}
+        className="ad--tool"
+        fallbacks={fallbacks}
+        fallbackMedia="(min-width: 1100px)"
+      />
     </aside>
   );
 }

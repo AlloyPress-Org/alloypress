@@ -250,6 +250,8 @@ export async function POST(request: NextRequest) {
       paths.add("/");
     } else if (scope === "image-slots") {
       tags.add("image-slots");
+    } else if (scope === "fallback-ads") {
+      tags.add("fallback-ads");
     } else if (scope === "media") {
       const id = clean(body.mediaId);
       if (!id) return bad("mediaId is required");
@@ -262,6 +264,7 @@ export async function POST(request: NextRequest) {
         "homepage",
         "homepage:featured",
         "image-slots",
+        "fallback-ads",
       ].forEach((t) => tags.add(t));
       ALL_HOME_CATEGORY_TAGS.forEach((t) => tags.add(t));
       tags.add(`media:${id}`);
