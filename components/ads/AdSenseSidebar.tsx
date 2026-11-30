@@ -7,7 +7,10 @@ import { useEffect, useRef, useState } from "react";
 
 type AdsWindow = Window & { adsbygoogle?: unknown[] };
 
-function AdUnit({ client, slot }: { client: string; slot: string }) {
+type AdProps = { client: string; slot: string; className: string };
+
+/** One AdSense unit. Size comes from `className` CSS. Never pushes while hidden (display:none → offsetWidth 0). */
+function AdUnit({ client, slot, className }: AdProps) {
   const adRef = useRef<HTMLModElement>(null);
   const [unfilled, setUnfilled] = useState(false);
 
@@ -57,11 +60,10 @@ function AdUnit({ client, slot }: { client: string; slot: string }) {
   }, []);
 
   return (
-    <div className="sidebar-ad-card" hidden={unfilled}>
+    <div className={`ad-card ${className}`} hidden={unfilled}>
       <ins
         ref={adRef}
-        className="adsbygoogle sidebar-ad-unit"
-        style={{ display: "inline-block", width: 160, height: 600 }}
+        className="adsbygoogle ad-unit"
         data-ad-client={client}
         data-ad-slot={slot}
       />
@@ -69,11 +71,17 @@ function AdUnit({ client, slot }: { client: string; slot: string }) {
   );
 }
 
-export default function AdSenseSidebar({ slot: slotProp }: { slot?: string }) {
+/** Generic slot used by blog + tools. Remounts on every route change so each page gets a fresh ad. */
+export function AdSlot({ slot, className }: { slot: string; className: string }) {
   const pathname = usePathname();
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
-  const slot = slotProp ?? process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID;
-
   if (!client || !slot) return null;
-  return <AdUnit key={pathname} client={client} slot={slot} />;
+  return <AdUnit key={pathname} client={client} slot={slot} className={className} />;
+}
+
+/** Blog sidebar: desktop only. */
+export default function AdSenseSidebar({ slot: slotProp }: { slot?: string }) {
+  const slot = slotProp ?? process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID;
+  if (!slot) return null;
+  return <AdSlot slot={slot} className="ad--blog-sidebar" />;
 }

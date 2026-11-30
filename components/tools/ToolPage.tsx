@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import "@/components/css-style/tools.css";
 
-import AdSenseSidebar from "@/components/ads/AdSenseSidebar";
+import { AdSlot } from "@/components/ads/AdSenseSidebar";
 import Image from "@/components/CfImage";
 import NewsletterSection from "@/components/home/NewsletterSection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -46,7 +46,6 @@ export type ToolSection =
     care: { title: string; items: string[] };
     note?: string;
   }
-  /** `widget` is a key into the `widgets` prop that the tool's page.tsx passes to <ToolPage>. */
   /** Alternating rows: text on one side, a demo card on the other */
   | {
     kind: "split";
@@ -154,28 +153,28 @@ function Tick() {
   );
 }
 
-/* ---------- Ads (2 slots only) ----------
-   Slot 1 = sticky sidebar that follows the page until the FAQ.
-   Slot 2 = one in-content ad (disabled for now). Both stay away from inputs and buttons. */
+/* ---------- Tool ad (one slot, size per screen) ----------
+   Same AdSense slot on every device. CSS (.ad--tool in AdSenseSidebar.css) sets the size:
+   mobile 300×250 under the tool, desktop 160×600 in the sticky sidebar.
+   The slot must be a Responsive display unit in AdSense. */
 
-const AD_SLOTS: Record<number, string | undefined> = {
-  1: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_1,
-  2: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_2,
-};
+const TOOL_AD_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_1;
 
-function ToolAd({ slot, tall = false }: { slot: 1 | 2; tall?: boolean }) {
-  const id = AD_SLOTS[slot];
+function ToolAd() {
   const dev = process.env.NODE_ENV !== "production";
+
+  if (!TOOL_AD_SLOT) {
+    return dev ? (
+      <aside className="tl-ad tl-ad--tall" aria-label="Advertisement">
+        <span className="tl-ad-label">Advertisement</span>
+        <div className="tl-ad-box">Ad slot (tools)</div>
+      </aside>
+    ) : null;
+  }
+
   return (
-    <aside className={`tl-ad${tall ? " tl-ad--tall" : ""}`} aria-label="Advertisement">
-      {id ? (
-        <AdSenseSidebar slot={id} />
-      ) : dev ? (
-        <>
-          <span className="tl-ad-label">Advertisement</span>
-          <div className="tl-ad-box">Ad slot {slot}</div>
-        </>
-      ) : null}
+    <aside className="tl-ad tl-ad--tall" aria-label="Advertisement">
+      <AdSlot slot={TOOL_AD_SLOT} className="ad--tool" />
     </aside>
   );
 }
@@ -185,7 +184,7 @@ function ToolAd({ slot, tall = false }: { slot: 1 | 2; tall?: boolean }) {
 function Section({ s, widgets }: { s: ToolSection; widgets: Record<string, ReactNode> }) {
   switch (s.kind) {
     case "ad":
-      return null; // slot 2 disabled for now
+      return null; // in-content ad disabled for now
 
     case "steps":
       return (
@@ -521,8 +520,8 @@ export default function ToolPage({
         <p className="tl-lead">{content.intro}</p>
       </header>
 
-      {/* Tool + sections on the left, ad 1 sticks on the right until the FAQ.
-          Mobile order: tool → ad → sections. */}
+      {/* Tool + sections on the left, ad sticks on the right until the FAQ (desktop 160×600).
+          Mobile order: tool → ad (300×250) → sections. */}
       <div className="tl-flow">
         <div className="tl-flow-main">
           <div className="tl-flow-tool" id="tool">{children}</div>
@@ -534,7 +533,7 @@ export default function ToolPage({
 
         <aside className="tl-flow-aside" aria-label="Advertisement">
           <div className="tl-sticky">
-            <ToolAd slot={1} tall />
+            <ToolAd />
           </div>
         </aside>
       </div>
