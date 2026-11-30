@@ -308,7 +308,7 @@ const CodeBlockWithPreview: Block = {
 /* (Payload mutates field configs while sanitizing).                           */
 /* -------------------------------------------------------------------------- */
 
-const makeFollowModeField = (): SelectField => ({
+export const makeFollowModeField = (): SelectField => ({
   name: 'followMode',
   type: 'select',
   label: 'Link follow behavior',

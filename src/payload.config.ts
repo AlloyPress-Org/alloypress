@@ -41,6 +41,7 @@ import { AuditLogs } from './collections/AuditLogs'
 import { auditLogPlugin } from './plugins/auditLog'
 import { ImageSlots } from './collections/ImageSlots'
 import { redirectAfterChange, redirectAfterDelete } from './hooks/revalidateWeb'
+import { FallbackAds } from './globals/FallbackAds'
 
 const filename = fileURLToPath(import.meta.url)
 
@@ -213,7 +214,16 @@ export default buildConfig({
 
   ],
 
+  // =========================================================
+  // GLOBALS
+  // =========================================================
 
+  globals: [
+
+    FallbackAds,
+
+  ],
+  
   // =========================================================
   // EDITOR
   // =========================================================

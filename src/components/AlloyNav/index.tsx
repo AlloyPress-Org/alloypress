@@ -20,6 +20,7 @@ import {
   ExternalLink,
   Mail,
   History,
+  Megaphone,
 } from 'lucide-react'
 
 type UserRole = 'admin' | 'editor'
@@ -77,6 +78,11 @@ const advancedItems: NavItem[] = [
     label: 'Image Slots',
     href: '/admin/collections/image-slots',
     icon: ImageIcon,
+  },
+   {
+    label: 'Fallback Ads',
+    href: '/admin/globals/fallback-ads',
+    icon: Megaphone,
   },
   {
     label: 'Users',

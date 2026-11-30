@@ -1603,3 +1603,42 @@ html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
     opacity: 1;
   }
 }
+
+/* =========================================================
+   Array "Add" buttons (Fallback Ads, FAQ questions, etc.)
+   Payload default icon is too faint on the AlloyPress theme
+   ========================================================= */
+
+.array-field__add-row {
+  color: var(--theme-elevation-800);
+  font-weight: 600;
+
+  .btn__icon {
+    border: 1.5px solid #16a34a;
+    background: rgba(22, 163, 74, 0.1);
+    transition: background-color 0.2s;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    svg .stroke,
+    svg line,
+    svg path {
+      stroke: #16a34a !important;
+      stroke-width: 2px;
+      fill: none;
+    }
+  }
+
+  &:hover .btn__icon {
+    background: #16a34a;
+
+    svg .stroke,
+    svg line,
+    svg path {
+      stroke: #fff !important;
+    }
+  }
+}

@@ -107,8 +107,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'fallback-ads': FallbackAd;
+  };
+  globalsSelect: {
+    'fallback-ads': FallbackAdsSelect<false> | FallbackAdsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -1090,6 +1094,67 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * House ads for the desktop sidebar. Shown only when AdSense has no ad (unfilled or blocked). One active ad is picked at random on each page view.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fallback-ads".
+ */
+export interface FallbackAd {
+  id: number;
+  /**
+   * Turn off to stop all fallback ads everywhere.
+   */
+  enabled?: boolean | null;
+  ads?:
+    | {
+        /**
+         * 320 × 1200 px WebP, under 100 KB. Shows as 160 × 600 on the site.
+         */
+        image: number | Media;
+        /**
+         * Example: /submit-your-ai-tool
+         */
+        url: string;
+        alt: string;
+        /**
+         * Higher = shown more often. All 1 = equal.
+         */
+        weight?: number | null;
+        newTab?: boolean | null;
+        active?: boolean | null;
+        /**
+         * Auto: links to alloypress.com are dofollow, links to other websites are nofollow. Change only when you need to override.
+         */
+        followMode?: ('auto' | 'dofollow' | 'nofollow') | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fallback-ads_select".
+ */
+export interface FallbackAdsSelect<T extends boolean = true> {
+  enabled?: T;
+  ads?:
+    | T
+    | {
+        image?: T;
+        url?: T;
+        alt?: T;
+        weight?: T;
+        newTab?: T;
+        active?: T;
+        followMode?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

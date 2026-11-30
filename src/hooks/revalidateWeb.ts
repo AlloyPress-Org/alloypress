@@ -1,6 +1,7 @@
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
+  GlobalAfterChangeHook,
 } from 'payload'
 
 import { finishRevalidation, startRevalidation } from './revalidationLog'
@@ -193,6 +194,10 @@ export const imageSlotAfterDelete: CollectionAfterDeleteHook = async ({ req }) =
   await sendWebRevalidation({ scope: 'image-slots' }, req.payload.logger, 'deleted image slot')
 }
 
+/* Fallback ads (house ads for the sidebar ad slot) */
+export const fallbackAdsAfterChange: GlobalAfterChangeHook = async ({ req }) => {
+  await sendWebRevalidation({ scope: 'fallback-ads' }, req.payload.logger, 'fallback ads')
+}
 
 /* Redirects */
 export const redirectAfterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
