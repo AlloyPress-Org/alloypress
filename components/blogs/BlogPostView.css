@@ -6588,3 +6588,52 @@ body.ap-lightbox-open [class*="webpushr"],
 body.ap-lightbox-open [id*="webpushr"] {
   display: none !important;
 }
+
+/* Sidebar TOC: hidden by default (desktop uses the left .toc column) */
+.single-post .sidebar-toc-card {
+  display: none;
+}
+
+/* Tablet / small desktop: Share -> TOC -> Ad in the right column */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .single-post .article-sidebar {
+    top: 92px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .single-post .article-sidebar .sidebar-toc-card {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .single-post .sidebar-toc-card .toc-header-static {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font: 800 12px/1.2 var(--font-ui, "Sora", sans-serif);
+  }
+
+  .single-post .sidebar-toc-card .toc-list {
+    max-height: 240px;
+  }
+}
+
+/* Tablet only: poster right below TL;DR */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .ap-slot-after-tldr {
+    display: block;
+    margin: 24px 0;
+  }
+
+  .single-post .post-image-slot--mobile {
+    display: block;
+    max-width: 336px;
+    margin: 18px auto 8px;
+  }
+}

@@ -3308,6 +3308,28 @@ export default function BlogPostView({
                 </button>
               </div>
 
+              {/* TOC below Share (tablet only, CSS controls visibility) */}
+              <div className="sidebar-card sidebar-toc-card">
+                <div className="toc-header-static">Table of Contents</div>
+
+                {headings.length ? (
+                  <nav className="toc-list" aria-label="Article sections">
+                    {headings.map((item, i) => (
+                      <a
+                        key={`side-${item.id}-${i}`}
+                        href={`#${item.id}`}
+                        className="toc-link"
+                      >
+                        <span className="toc-bullet" aria-hidden="true">•</span>
+                        <span>{item.text}</span>
+                      </a>
+                    ))}
+                  </nav>
+                ) : (
+                  <div className="toc-empty">Article sections will appear here.</div>
+                )}
+              </div>
+
               {/* Ad directly below Share Article */}
               <AdSenseSidebar fallbacks={fallbackAds} />
 
