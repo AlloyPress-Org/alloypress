@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import Counter from "yet-another-react-lightbox/plugins/counter";
@@ -20,19 +21,31 @@ export default function ArticleLightbox({
   index: number;
   onClose: () => void;
 }) {
+  const single = slides.length <= 1;
+
+  // Hide site floating buttons (bell, back-to-top) while the lightbox is open
+  useEffect(() => {
+    document.body.classList.add("ap-lightbox-open");
+    return () => document.body.classList.remove("ap-lightbox-open");
+  }, []);
+
   return (
     <Lightbox
       open
       close={onClose}
       index={index}
       slides={slides}
-      plugins={[Zoom, Counter, Captions]}
+      plugins={single ? [Zoom, Captions] : [Zoom, Counter, Captions]}
       zoom={{ maxZoomPixelRatio: 3, scrollToZoom: true }}
-      counter={{ container: { style: { top: 0, bottom: "unset" } } }}
+      carousel={{ finite: single, padding: "56px" }}
       captions={{ descriptionTextAlign: "center" }}
-      carousel={{ finite: slides.length <= 1 }}
       controller={{ closeOnBackdropClick: true }}
-      styles={{ container: { backgroundColor: "rgba(0, 0, 0, 0.92)" } }}
+      render={
+        single
+          ? { buttonPrev: () => null, buttonNext: () => null }
+          : undefined
+      }
+      className="ap-lightbox"
     />
   );
 }

@@ -6542,3 +6542,49 @@ html[data-theme="dark"] .single-post .ai-panel {
   border-left: 1px solid rgba(255, 255, 255, 0.08);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* ---------- Image lightbox (Substack-style) ---------- */
+.ap-lightbox {
+  --yarl__color_backdrop: rgba(8, 10, 12, 0.94);
+}
+
+.ap-lightbox .yarl__slide_image {
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* round, soft buttons (close, zoom, arrows) */
+.ap-lightbox .yarl__button {
+  width: 44px;
+  height: 44px;
+  margin: 10px;
+  padding: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  filter: none;
+  transition: background-color 0.2s;
+}
+.ap-lightbox .yarl__button:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.ap-lightbox .yarl__navigation_prev,
+.ap-lightbox .yarl__navigation_next {
+  margin: 0 16px;
+}
+
+/* caption */
+.ap-lightbox .yarl__slide_captions_container {
+  background: transparent;
+  padding-bottom: 20px;
+}
+.ap-lightbox .yarl__slide_description {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* hide site floating buttons while lightbox is open */
+body.ap-lightbox-open .back-to-top,
+body.ap-lightbox-open [class*="webpushr"],
+body.ap-lightbox-open [id*="webpushr"] {
+  display: none !important;
+}
