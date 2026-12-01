@@ -48,8 +48,8 @@
   display: flex;
   justify-content: flex-start;
   width: 100%;
-  margin: -6px 0 2px;        /* mela up: -6px, ad-kku gap: 2px */
-  padding: 0 0 0 2px;        /* light-a right: 2px */
+  margin: -10px 0 6px;   /* label 4px mela, ad position maaraadhu (net -4px) */
+  padding: 0 0 0 8px;    /* label-a 6px right-ku thalludhu → ad left edge-oda align */
   line-height: 1;
 }
 
