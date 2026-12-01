@@ -35,14 +35,26 @@
 }
 .ad-fallback img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.ad-fallback-wrap {
+/* Fallback ad + Partner label */
+.ad-card.is-fallback .ad-fallback-wrap {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  width: 160px;
+  align-items: flex-start;   /* label ad-oda left edge-la start aagum */
+  width: 160px;              /* ad width-ku exact match */
+  flex: 0 0 160px;
 }
-.ad-fallback-bar {
+
+.ad-card.is-fallback .ad-fallback-bar {
   display: flex;
   justify-content: flex-start;
-  margin-bottom: 6px;
+  width: 100%;
+  margin: -6px 0 2px;        /* mela up: -6px, ad-kku gap: 2px */
+  padding: 0 0 0 2px;        /* light-a right: 2px */
+  line-height: 1;
+}
+
+.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger {
+  padding: 0;
+  margin: 0;
+  text-align: left;
 }
