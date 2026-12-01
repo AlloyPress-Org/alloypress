@@ -14,7 +14,7 @@
 
 /* ---- Blog sidebar: desktop only ---- */
 .ad--blog-sidebar .ad-unit { width: 160px; height: 600px; }
-@media (max-width: 1023px) {
+@media (max-width: 820px) {
   .ad--blog-sidebar { display: none; }   /* mobile: no blog ads, no request sent */
 }
 

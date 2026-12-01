@@ -182,6 +182,6 @@ export default function AdSenseSidebar({
   const slot = slotProp ?? process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID;
   if (!slot) return null;
   return (
-    <AdSlot slot={slot} className="ad--blog-sidebar" fallbacks={fallbacks} fallbackMedia="(min-width: 1024px)" />
+    <AdSlot slot={slot} className="ad--blog-sidebar" fallbacks={fallbacks} fallbackMedia="(min-width: 821px)" />
   );
 }
