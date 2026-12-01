@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { buildLinkAttrs } from "@/lib/linkRel";
 
 import type { FallbackAd } from "@/lib/fallback-ads";
+import SlotAdBadge from "@/components/blogs/SlotAdBadge";
 
 type AdsWindow = Window & { adsbygoogle?: unknown[] & { loaded?: boolean } };
 type Mode = "pending" | "filled" | "fallback" | "hidden";
@@ -122,17 +123,22 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
         data-ad-slot={slot}
       />
       {showFallback && (
-        <a
-          {...buildLinkAttrs({
-            url: fallback.url,
-            newTab: fallback.newTab,
-            followMode: fallback.followMode,
-          })}
-          className="ad-fallback"
-          aria-label={fallback.alt}
-        >
-          <img src={fallback.img} alt={fallback.alt} width={160} height={600} loading="lazy" decoding="async" />
-        </a>
+        <div className="ad-fallback-wrap">
+          <div className="ad-fallback-bar">
+            <SlotAdBadge />
+          </div>
+          <a
+            {...buildLinkAttrs({
+              url: fallback.url,
+              newTab: fallback.newTab,
+              followMode: fallback.followMode,
+            })}
+            className="ad-fallback"
+            aria-label={fallback.alt}
+          >
+            <img src={fallback.img} alt={fallback.alt} width={160} height={600} loading="lazy" decoding="async" />
+          </a>
+        </div>
       )}
     </div>
   );

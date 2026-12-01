@@ -34,3 +34,15 @@
   overflow: hidden;
 }
 .ad-fallback img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.ad-fallback-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 160px;
+}
+.ad-fallback-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 6px;
+}
