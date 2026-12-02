@@ -1,3 +1,8 @@
+/* =========================================================
+   AdSense + house (fallback) ads
+   Used by: blog sidebar, tools pages
+   ========================================================= */
+
 .ad-card {
   display: flex;
   justify-content: center;
@@ -7,54 +12,219 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-.ad-card[hidden] { display: none; }
 
-.ad-unit { display: inline-block; }
-.ad-unit iframe { display: block; max-width: 100%; }
+.ad-card[hidden] {
+  display: none;
+}
+
+.ad-unit {
+  display: inline-block;
+}
+
+.ad-unit iframe {
+  display: block;
+  max-width: 100%;
+}
 
 /* ---- Blog sidebar: desktop only ---- */
-.ad--blog-sidebar .ad-unit { width: 160px; height: 600px; }
+.ad--blog-sidebar .ad-unit {
+  width: 160px;
+  height: 600px;
+}
+
+/* mobile: no blog ads, no request sent */
 @media (max-width: 820px) {
-  .ad--blog-sidebar { display: none; }   /* mobile: no blog ads, no request sent */
+  .ad--blog-sidebar {
+    display: none;
+  }
 }
 
 /* ---- Tools: same slot, size per screen ---- */
-.ad--tool .ad-unit { width: 300px; height: 250px; }        /* mobile */
+/* mobile + tablet */
+.ad--tool .ad-unit {
+  width: 300px;
+  height: 250px;
+}
+
+/* desktop sidebar */
 @media (min-width: 1100px) {
-  .ad--tool .ad-unit { width: 160px; height: 600px; }      /* desktop */
+  .ad--tool .ad-unit {
+    width: 160px;
+    height: 600px;
+  }
 }
 
-/* ---- Fallback (house) ad: desktop only ---- */
-.ad-card.is-fallback .ad-unit { display: none; }
-.ad-fallback {
-  display: block;
-  width: 160px;
-  height: 600px;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.ad-fallback img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* =========================================================
+   Fallback (house) ad
+   ========================================================= */
 
-/* Fallback ad + Partner label */
+/* AdSense unit stays in the DOM (so a late "filled" can still replace us), just not visible */
+.ad-card.is-fallback .ad-unit {
+  display: none;
+}
+
+.ad-card.is-fallback {
+  overflow: visible;
+  align-items: flex-start;
+  padding-top: 6px;
+}
+
+/* wrap = column width (blog ~230 / tools ~228), so the banner always matches the Share card */
 .ad-card.is-fallback .ad-fallback-wrap {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;   /* label ad-oda left edge-la start aagum */
-  width: 160px;              /* ad width-ku exact match */
-  flex: 0 0 160px;
+  align-items: center;
+  gap: 12px;
+  /* "Partner" label <-> banner gap (blog + tools) */
+  width: 100%;
+  flex: 1 1 100%;
 }
 
+.ad-card.is-fallback .ad-fallback-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* label row: no margins/padding, the gap above controls the spacing */
 .ad-card.is-fallback .ad-fallback-bar {
   display: flex;
   justify-content: flex-start;
   width: 100%;
-  margin: -10px 0 6px;   /* label 4px mela, ad position maaraadhu (net -4px) */
-  padding: 0 0 0 8px;    /* label-a 6px right-ku thalludhu → ad left edge-oda align */
+  margin: 0 !important;
+  padding: 0 !important;
   line-height: 1;
 }
 
+/* "Partner" label (BlogPostView.css is not loaded on tools pages, so styled here) */
 .ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger {
+  appearance: none;
+  background: none;
+  border: 0;
   padding: 0;
   margin: 0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #8b9298;
   text-align: left;
+  cursor: pointer;
+}
+
+.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger:hover,
+.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger:focus-visible {
+  color: #aab2b8;
+}
+
+.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* banner: full column width, height follows the image (no crop, no stretch) */
+/* Ad top offset = everything above the banner (navbar + share card + label) */
+.ad--blog-sidebar {
+  --ad-off: 280px;
+}
+
+.ad--tool {
+  --ad-off: 160px;
+}
+
+.ad-fallback {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  align-self: center;
+  /* banner column nadula center, label left la irukkum */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ad-fallback img {
+  display: block;
+  width: auto;
+  max-width: 228px;
+  height: auto;
+  /* shrink with screen height, never smaller than 220px tall */
+  max-height: max(220px, calc(100vh - var(--ad-off)));
+}
+
+/* =========================================================
+   "Partner" tooltip (SlotAdBadge renders it in <body> via portal,
+   so these styles must be global and not depend on BlogPostView.css)
+   ========================================================= */
+
+.post-image-slot-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.post-image-slot-badge-tip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 60;
+  width: 200px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #2a2f33;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #aeb6bb;
+  font: 400 12.5px/1.4 system-ui, sans-serif;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.post-image-slot-badge-tip::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: #2a2f33;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transform: rotate(45deg);
+}
+
+/* portal version: fixed to the viewport, position/size come from inline styles */
+.post-image-slot-badge-tip.is-portal {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  z-index: 2000;
+  max-width: calc(100vw - 16px);
+  pointer-events: none;
+}
+
+.post-image-slot-badge-tip.is-portal::after {
+  left: var(--arrow-left, 12px);
+  right: auto;
+}
+
+/* tooltip above the label -> arrow at the bottom */
+.post-image-slot-badge-tip.is-portal.is-top::after {
+  top: auto;
+  bottom: -6px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* flipped below the label -> arrow at the top */
+.post-image-slot-badge-tip.is-portal.is-bottom::after {
+  bottom: auto;
+  top: -6px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }

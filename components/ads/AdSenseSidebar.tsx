@@ -24,7 +24,7 @@ type AdProps = {
 /** How long to wait for the AdSense script before treating it as blocked. */
 const BLOCKED_AFTER_MS = 5000;
 
-function pickWeighted(list: FallbackAd[]) {
+export function pickWeighted(list: FallbackAd[]) {
   const total = list.reduce((sum, a) => sum + a.weight, 0);
   let r = Math.random() * total;
   for (const a of list) {
@@ -124,20 +124,37 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
       />
       {showFallback && (
         <div className="ad-fallback-wrap">
-          <div className="ad-fallback-bar">
-            <SlotAdBadge />
+          <div className="ad-fallback-group">
+            <div className="ad-fallback-bar">
+              <SlotAdBadge />
+            </div>
+            <a
+              {...buildLinkAttrs({
+                url: fallback.url,
+                newTab: fallback.newTab,
+                followMode: fallback.followMode,
+              })}
+              className="ad-fallback"
+              aria-label={fallback.alt}
+            >
+              <picture>
+                {fallback.laptopImg && (
+                  <source
+                    media="(max-height: 1100px), (max-width: 1099px)"
+                    srcSet={fallback.laptopImg}
+                  />
+                )}
+                <img
+                  src={fallback.img}
+                  alt={fallback.alt}
+                  width={228}
+                  height={855}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </a>
           </div>
-          <a
-            {...buildLinkAttrs({
-              url: fallback.url,
-              newTab: fallback.newTab,
-              followMode: fallback.followMode,
-            })}
-            className="ad-fallback"
-            aria-label={fallback.alt}
-          >
-            <img src={fallback.img} alt={fallback.alt} width={160} height={600} loading="lazy" decoding="async" />
-          </a>
         </div>
       )}
     </div>

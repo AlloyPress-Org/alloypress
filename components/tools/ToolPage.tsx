@@ -15,6 +15,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { createBreadcrumbSchema, createFAQSchema } from "@/lib/seo/schema";
 import { getTool, relatedTools } from "@/lib/tools/registry";
 import { getFallbackAds } from "@/lib/fallback-ads";
+import MobileAnchorFallback from "@/components/ads/MobileAnchorFallback";
 
 /* =========================================================
    Content types (one object per tool, lives in its page.tsx)
@@ -185,6 +186,12 @@ async function ToolAd() {
       />
     </aside>
   );
+}
+
+async function MobileAnchor() {
+  const ads = (await getFallbackAds()).filter((a) => a.mobileImg);
+  if (!ads.length) return null;
+  return <MobileAnchorFallback ads={ads} />;
 }
 
 /* ---------- Content sections (data → markup) ---------- */
@@ -588,7 +595,7 @@ export default function ToolPage({
           <Link href="/how-we-test">How we test</Link>
         </p>
       </div>
-
+      <MobileAnchor />
       <NewsletterSection />
     </div>
   );

@@ -6911,3 +6911,22 @@ body.ap-lightbox-open [id*="webpushr"] {
 .single-post .article-sidebar .sidebar-toc-card {
   display: none !important;
 }
+
+/* ==========================================================================
+   Blog sidebar: tighten the gap between "Share article" and the ad / fallback.
+   Scoped to .single-post, so the tools pages are not affected.
+   ========================================================================== */
+.single-post .article-sidebar .ad-card {
+  margin: 0;
+}
+
+.single-post .article-sidebar .ad-card.is-fallback {
+  padding-top: 0;
+}
+
+
+@media (min-width: 821px) and (max-width: 1180px) {
+  .single-post .article-sidebar .ad-card.is-fallback .ad-fallback-wrap {
+    max-width: 200px;   /* banner width on tablet */
+  }
+}
