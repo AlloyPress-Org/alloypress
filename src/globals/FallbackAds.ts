@@ -15,7 +15,7 @@ export const FallbackAds: GlobalConfig = {
 
     admin: {
         description:
-            'House ads for the desktop sidebar. Shown only when AdSense has no ad (unfilled or blocked). One active ad is picked at random on each page view.',
+            'House ads shown only when AdSense has no ad (unfilled or blocked). Desktop and laptop images fill the article / tool sidebar, the mobile image fills the bottom bar. One active ad is picked at random on each page view.',
     },
 
     access: {
@@ -48,15 +48,43 @@ export const FallbackAds: GlobalConfig = {
                 plural: 'Ads',
             },
 
+            admin: {
+                // every existing ad row stays closed; open one only when you need to edit it
+                initCollapsed: true,
+            },
+
             fields: [
                 {
                     name: 'image',
                     type: 'upload',
                     relationTo: 'media',
                     required: true,
-                    label: 'Ad Image',
+                    label: 'Desktop Image (tall screens)',
                     admin: {
-                        description: '320 × 1200 px WebP, under 100 KB. Shows as 160 × 600 on the site.',
+                        description:
+                            'Required. 456 × 1710 px WebP (quality 90+), under 150 KB. Shows as 228 × 855 in the sidebar, same width as the Share Article card. Also used on laptops and tablets when no Laptop Image is uploaded.',
+                    },
+                },
+
+                {
+                    name: 'laptopImage',
+                    type: 'upload',
+                    relationTo: 'media',
+                    label: 'Laptop Image (short screens, optional)',
+                    admin: {
+                        description:
+                            '456 × 750 px WebP (quality 90+), under 100 KB. Shows as 228 × 513 on laptops and tablets where the tall ad does not fit. Leave empty to use the Desktop Image.',
+                    },
+                },
+
+                {
+                    name: 'mobileImage',
+                    type: 'upload',
+                    relationTo: 'media',
+                    label: 'Mobile Bottom Image (optional)',
+                    admin: {
+                        description:
+                            '640 × 100 px WebP, under 40 KB. Shows as 320 × 50 in the mobile bottom bar. Leave empty to skip this ad on mobile.',
                     },
                 },
 

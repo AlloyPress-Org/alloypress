@@ -1096,7 +1096,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * House ads for the desktop sidebar. Shown only when AdSense has no ad (unfilled or blocked). One active ad is picked at random on each page view.
+ * House ads shown only when AdSense has no ad (unfilled or blocked). Desktop and laptop images fill the article / tool sidebar, the mobile image fills the bottom bar. One active ad is picked at random on each page view.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "fallback-ads".
@@ -1110,9 +1110,17 @@ export interface FallbackAd {
   ads?:
     | {
         /**
-         * 320 × 1200 px WebP, under 100 KB. Shows as 160 × 600 on the site.
+         * Required. 456 × 1710 px WebP (quality 90+), under 150 KB. Shows as 228 × 855 in the sidebar, same width as the Share Article card. Also used on laptops and tablets when no Laptop Image is uploaded.
          */
         image: number | Media;
+        /**
+         * 456 × 750 px WebP (quality 90+), under 100 KB. Shows as 228 × 513 on laptops and tablets where the tall ad does not fit. Leave empty to use the Desktop Image.
+         */
+        laptopImage?: (number | null) | Media;
+        /**
+         * 640 × 100 px WebP, under 40 KB. Shows as 320 × 50 in the mobile bottom bar. Leave empty to skip this ad on mobile.
+         */
+        mobileImage?: (number | null) | Media;
         /**
          * Example: /submit-your-ai-tool
          */
@@ -1144,6 +1152,8 @@ export interface FallbackAdsSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
+        laptopImage?: T;
+        mobileImage?: T;
         url?: T;
         alt?: T;
         weight?: T;
