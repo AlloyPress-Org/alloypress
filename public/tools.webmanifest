@@ -1,0 +1,23 @@
+{
+  "id": "/tools",
+  "name": "AlloyPress Tools",
+  "short_name": "AP Tools",
+  "description": "Free word counter, case converter, AI text cleaner, text compare and Markdown/PDF tools. Runs in your browser.",
+  "start_url": "/tools?source=pwa",
+  "scope": "/tools",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080d0a",
+  "theme_color": "#080d0a",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Word Counter", "url": "/tools/word-counter", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "AI Text Cleaner", "url": "/tools/ai-text-cleaner", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Markdown to PDF", "url": "/tools/markdown-to-pdf", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -16,6 +16,7 @@ import { createBreadcrumbSchema, createFAQSchema } from "@/lib/seo/schema";
 import { getTool, relatedTools } from "@/lib/tools/registry";
 import { getFallbackAds } from "@/lib/fallback-ads";
 import MobileAnchorFallback from "@/components/ads/MobileAnchorFallback";
+import FeedbackButton from "@/components/tools/FeedbackButton";
 
 /* =========================================================
    Content types (one object per tool, lives in its page.tsx)
@@ -533,6 +534,7 @@ export default function ToolPage({
           {after}
         </h1>
         <p className="tl-lead">{content.intro}</p>
+        <FeedbackButton name={tool.name} />
       </header>
 
       {/* Tool + sections on the left, ad sticks on the right until the FAQ (desktop 160×600).

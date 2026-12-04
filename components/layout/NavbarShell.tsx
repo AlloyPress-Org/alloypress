@@ -8,6 +8,7 @@ import cfLoader from "@/lib/imageLoader";
 import { usePathname, useRouter } from "next/navigation";
 
 import { liveTools } from "@/lib/tools/registry";
+import AddShortcutButton from "@/components/tools/AddShortcutButton";
 
 type IconName =
   | "list"
@@ -735,6 +736,8 @@ export default function NavbarShell({ featuredArticle }: NavbarProps) {
             </span>
           </button>
 
+          <AddShortcutButton />
+
           <Link
             href={ctaLink.href}
             className="header-cta"
@@ -746,6 +749,8 @@ export default function NavbarShell({ featuredArticle }: NavbarProps) {
         </div>
 
         <div className="mobile-actions">
+          <AddShortcutButton variant="icon" />
+
           <Link
             href="/search"
             prefetch={false}

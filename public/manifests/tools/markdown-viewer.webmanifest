@@ -1,0 +1,35 @@
+{
+  "id": "/tools/markdown-viewer",
+  "name": "Markdown Viewer",
+  "short_name": "Markdown Viewer",
+  "description": "Preview .md files and Markdown text with tables, code, diagrams and math.",
+  "start_url": "/tools/markdown-viewer?source=pwa",
+  "scope": "/tools/markdown-viewer",
+  "display": "standalone",
+  "background_color": "#080d0a",
+  "theme_color": "#080d0a",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

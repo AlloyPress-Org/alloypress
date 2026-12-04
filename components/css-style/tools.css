@@ -298,3 +298,14 @@ a.tl-related:hover .tl-related-cta span { transform: translateX(4px); }
 .tl-tile .tl-ic { margin: 0; flex: none; }
 .tl-tile h3 { font-size: var(--text-md); font-weight: 700; margin-bottom: 2px; }
 .tl-tile p { font-size: var(--text-sm); line-height: 1.55; color: var(--text-secondary); }
+
+
+/* ---------- PWA install button ---------- */
+.tl-install { margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tl-install-btn {
+  padding: 10px 22px; border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border-strong); background: var(--brand-soft);
+  color: var(--text-primary); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer;
+}
+.tl-install-btn:hover { background: var(--brand-subtle); border-color: var(--brand); }
+.tl-install-help { font-size: var(--text-sm); color: var(--text-muted); max-width: 360px; text-align: center; }
