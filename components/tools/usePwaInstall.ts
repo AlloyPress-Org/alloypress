@@ -1,7 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
@@ -13,24 +12,6 @@ let deferred: InstallEvent | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-function appId() {
-  return location.pathname.split("/").filter(Boolean)[1] || "hub";
-}
-function readFlag() {
-  try {
-    return localStorage.getItem(`ap-pwa-installed:${appId()}`) === "1";
-  } catch {
-    return false;
-  }
-}
-function setFlag(on: boolean) {
-  try {
-    const key = `ap-pwa-installed:${appId()}`;
-    if (on) localStorage.setItem(key, "1");
-    else localStorage.removeItem(key);
-  } catch {}
-}
-
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -39,49 +20,48 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener("appinstalled", () => {
     deferred = null;
-    setFlag(true);
     emit();
   });
 }
 
+function isStandalone() {
+  return (
+    ["standalone", "minimal-ui", "window-controls-overlay", "fullscreen"].some(
+      (m) => window.matchMedia(`(display-mode: ${m})`).matches,
+    ) || (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+function isIos() {
+  const ua = navigator.userAgent;
+  return /iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && navigator.maxTouchPoints > 1);
+}
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  const mq = window.matchMedia("(display-mode: standalone)");
+  mq.addEventListener("change", onChange);
+  return () => {
+    listeners.delete(onChange);
+    mq.removeEventListener("change", onChange);
+  };
+}
+
 /**
- * Shared install logic for the "Add shortcut" button.
- *  installed : running as the installed app, or already installed on this device
- *  ios       : iPhone/iPad Safari (no install prompt, user must use Share > Add to Home Screen)
- *  install() : opens the browser's install dialog; returns "manual" when it can't (show help instead)
+ * show : true only when this app can really be installed right now.
+ *        Chrome/Edge/Android: the browser fired its install event (it never does once the app is installed).
+ *        iPhone/iPad Safari: not running from the home screen (Safari has no install event).
+ *        Inside the installed app: always false.
+ * ios  : iPhone/iPad (show "Share > Add to Home Screen" help)
+ * install() : opens the browser's install dialog; returns "manual" when it can't (show help instead)
  */
 export function usePwaInstall() {
-  const pathname = usePathname();
-  const [ready, setReady] = useState(false);
-  const [installed, setInstalled] = useState(false);
-  const [ios, setIos] = useState(false);
-
-  useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) setFlag(true);
-
-    const ua = navigator.userAgent;
-    setIos(/iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && navigator.maxTouchPoints > 1));
-
-    // The browser only fires the install event when the app is NOT installed,
-    // so it also corrects a stale "installed" flag (e.g. the app was uninstalled).
-    const sync = () => {
-      if (deferred) {
-        setFlag(false);
-        setInstalled(false);
-      } else {
-        setInstalled(standalone || readFlag());
-      }
-    };
-    listeners.add(sync);
-    sync();
-    setReady(true);
-    return () => {
-      listeners.delete(sync);
-    };
-  }, [pathname]);
+  const show = useSyncExternalStore(
+    subscribe,
+    () => !isStandalone() && (deferred !== null || isIos()),
+    () => false,
+  );
+  const ios = useSyncExternalStore(subscribe, isIos, () => false);
 
   const install = useCallback(async (): Promise<"accepted" | "dismissed" | "manual"> => {
     const evt = deferred;
@@ -89,10 +69,9 @@ export function usePwaInstall() {
     await evt.prompt();
     const { outcome } = await evt.userChoice;
     deferred = null;
-    if (outcome === "accepted") setFlag(true);
     emit();
     return outcome;
   }, []);
 
-  return { ready, installed, ios, install };
+  return { show, ios, install };
 }

@@ -117,3 +117,5 @@
     left: calc(50% - 28px);
   }
 }
+/* Hidden until the browser says this app can be installed (see usePwaInstall "show") */
+.ap-sc[data-show="false"] { display: none; }
