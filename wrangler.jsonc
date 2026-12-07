@@ -40,6 +40,8 @@
   ],
   "previews": {
     "vars": {
+      "FEEDBACK_FROM_EMAIL": "AlloyPress Feedback <contact@alloypress.com>",
+      "FEEDBACK_TO_EMAIL": "info.alloypress@gmail.com",
       "NEXT_PUBLIC_PAYLOAD_URL": "https://api.alloypress.com/api",
       "PAYLOAD_API_URL": "https://api.alloypress.com/api",
       "NEXT_PUBLIC_SITE_URL": "https://alloypress.com",
@@ -48,7 +50,7 @@
     "kv_namespaces": [
       {
         "binding": "VINEXT_KV_CACHE",
-        "id": "e4f187f7a4f4471d942188fb8c25f8ad"   
+        "id": "e4f187f7a4f4471d942188fb8c25f8ad"
       }
     ],
     "images": {

@@ -1,27 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import "@/components/css-style/install-prompt.css";
 import FeedbackDialog from "@/components/tools/FeedbackDialog";
 
-/** Separate "Feedback" button for tool pages. Opens the feedback dialog (no email needed). */
-export default function FeedbackButton({ name, inline = false }: { name: string; inline?: boolean }) {
+const HIDDEN_KEY = "ap-fbtab-hidden";
+const listeners = new Set<() => void>();
+
+function readHidden() {
+  try {
+    return sessionStorage.getItem(HIDDEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function writeHidden(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(HIDDEN_KEY, "1");
+    else sessionStorage.removeItem(HIDDEN_KEY);
+  } catch { }
+  listeners.forEach((l) => l());
+}
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
+/**
+ * Sticky "Feedback" tab on the right edge of /tools and every tool page.
+ * The x tucks it away into a small handle (remembered for this visit); the handle brings it back.
+ * `inline` is kept so existing callers compile; the tab is always on the right edge now.
+ */
+export default function FeedbackButton({ name }: { name: string; inline?: boolean }) {
   const [open, setOpen] = useState(false);
+  const hidden = useSyncExternalStore(subscribe, readHidden, () => false);
 
   return (
     <>
-      <div className={`ap-fbtn-wrap${inline ? " ap-fbtn-wrap--inline" : ""}`}>
-        <button type="button" className="ap-fbtn" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
-            <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.8" />
-          </svg>
-          Feedback
-          <svg className="ap-fbtn-spark" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M2 10.5L.5 9M8 5.5V2M13 8l2.5-1.5" />
-          </svg>
-        </button>
+      <div className={`ap-ftab${hidden ? " is-hidden" : ""}`}>
+        {hidden ? (
+          <button type="button" className="ap-ftab-handle" onClick={() => writeHidden(false)} aria-label="Show feedback tab" title="Show feedback">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        ) : (
+          <>
+            <button type="button" className="ap-ftab-x" onClick={() => writeHidden(true)} aria-label="Hide feedback tab" title="Hide">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <button type="button" className="ap-ftab-btn" onClick={() => setOpen(true)} aria-haspopup="dialog">
+              <span>Feedback</span>
+            </button>
+          </>
+        )}
       </div>
       {open && <FeedbackDialog tool={name} onClose={() => setOpen(false)} />}
     </>

@@ -296,7 +296,7 @@ export default function AppShell({ tools, children }: { tools: AppTool[]; childr
             <House size={19} aria-hidden="true" />
             <span>
               Home
-              <small>All AlloyPress tools</small>
+              <small>Visit Our Website</small>
             </span>
           </Link>
           <a href={SITE} target="_blank" rel="noopener" className="apx-icon-btn" aria-label="Visit AlloyPress website" title="Visit AlloyPress website">

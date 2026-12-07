@@ -26,30 +26,65 @@
 .ap-sc-pop p { margin: 0; }
 .ap-sc-pop strong { color: var(--text-primary); }
 
-/* ---------- Feedback button (tool pages) ---------- */
-.tl-page:has(.ap-fbtn-wrap:not(.ap-fbtn-wrap--inline)) { position: relative; }
-.ap-fbtn-wrap { display: flex; justify-content: center; padding: 12px 0 0; }
-.ap-fbtn-wrap--inline { padding: 14px 0 0; }
-.ap-fbtn {
-  position: relative; display: inline-flex; align-items: center; gap: 8px;
-  height: 42px; padding: 0 18px; cursor: pointer;
-  border: 2px solid var(--brand); border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--brand) 7%, var(--card)); color: var(--brand);
-  font: inherit; font-size: 14px; font-weight: 750;
-  transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+/* ---------- Feedback tab (sticky, right edge of /tools + tool pages) ---------- */
+.ap-ftab {
+  position: fixed; z-index: 90; right: 0;
+  top: clamp(120px, 20vh, 180px);              /* moved up, stays below the header */
+  display: flex; flex-direction: column; align-items: stretch;
+  width: 44px; overflow: hidden;
+  border-radius: 12px 0 0 12px;
+  background: var(--brand); color: #fff;
+  box-shadow: -6px 8px 24px color-mix(in srgb, var(--brand) 30%, transparent);
+  animation: ap-ftab-in .45s cubic-bezier(.2, .8, .2, 1) .4s both;
 }
-.ap-fbtn:hover { background: var(--brand); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 18px var(--brand-glow); }
-.ap-fbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-.ap-fbtn-spark { position: absolute; top: -10px; right: -9px; width: 16px; height: 16px; fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; }
+/* collapsed state: only the small handle shows */
+.ap-ftab.is-hidden {
+  width: auto; overflow: visible; background: none; box-shadow: none; align-items: flex-end;
+}
 
-/* desktop: top-right of the hero, same right edge as the ad column */
-@media (min-width: 1100px) {
-  .ap-fbtn-wrap:not(.ap-fbtn-wrap--inline) {
-    position: absolute; z-index: 5; display: block; padding: 0;
-    top: 34px; right: calc((100% - var(--tl-w)) / 2);
-  }
+/* close = top segment of the same pill */
+.ap-ftab-x {
+  display: grid; place-items: center; width: 100%; height: 32px; margin: 0; padding: 0;
+  border: 0; border-bottom: 1px solid rgba(255, 255, 255, .22); border-radius: 0;
+  background: transparent; color: rgba(255, 255, 255, .85); box-shadow: none;
+  cursor: pointer; transition: background-color .15s ease, color .15s ease;
 }
-@media print { .ap-fbtn-wrap, .ap-sc, .ap-fb { display: none !important; } }
+.ap-ftab-x:hover { background: rgba(0, 0, 0, .14); color: #fff; transform: none; }
+
+/* main label segment */
+.ap-ftab-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: 100%; padding: 14px 0 16px; cursor: pointer;
+  border: 0; border-radius: 0; background: transparent; color: #fff; box-shadow: none;
+  font: inherit; font-size: 14px; font-weight: 750; letter-spacing: .04em;
+  transition: background-color .15s ease;
+}
+.ap-ftab-btn span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.ap-ftab-btn:hover { background: rgba(0, 0, 0, .12); }
+
+.ap-ftab-x:focus-visible,
+.ap-ftab-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* collapsed handle */
+.ap-ftab-handle {
+  display: grid; place-items: center; width: 20px; height: 64px; cursor: pointer;
+  border: 0; border-radius: 10px 0 0 10px;
+  background: var(--brand); color: #fff; opacity: .85;
+  box-shadow: -4px 6px 16px color-mix(in srgb, var(--brand) 25%, transparent);
+  transition: width .2s ease, opacity .2s ease;
+}
+.ap-ftab-handle:hover { width: 26px; opacity: 1; }
+.ap-ftab-handle:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+
+@keyframes ap-ftab-in { from { transform: translateX(100%); } to { transform: none; } }
+@media (max-width: 767.98px) {
+  .ap-ftab { top: 96px; width: 38px; }
+  .ap-ftab.is-hidden { width: auto; }
+  .ap-ftab-x { height: 28px; }
+  .ap-ftab-btn { padding: 12px 0 14px; font-size: 13px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .ap-ftab { animation: none; } }
+@media print { .ap-ftab, .ap-sc, .ap-fb { display: none !important; } }
 
 /* ---------- Feedback dialog ---------- */
 .ap-fb {

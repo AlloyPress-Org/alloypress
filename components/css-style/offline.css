@@ -1,0 +1,25 @@
+/* Offline screen for /tools pages (components/tools/OfflineScreen.tsx). Global tokens only. Prefix: ap-off */
+.ap-off {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: ap-off-in .2s ease;
+}
+.ap-off-box {
+  width: min(100%, 400px); padding: 32px 26px; text-align: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg, 18px);
+  box-shadow: var(--shadow-lg);
+}
+.ap-off-ic {
+  display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--brand-soft); color: var(--brand);
+}
+.ap-off-box h2 { margin: 18px 0 8px; font-size: 22px; font-weight: 800; color: var(--text-primary); }
+.ap-off-box p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
+.ap-off-btn {
+  margin-top: 22px; height: 46px; padding: 0 28px; border: 0; border-radius: 999px;
+  background: var(--brand); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.ap-off-btn:hover { background: var(--brand-hover); }
+@keyframes ap-off-in { from { opacity: 0; } to { opacity: 1; } }
