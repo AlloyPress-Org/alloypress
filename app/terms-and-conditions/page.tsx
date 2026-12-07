@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import type { ReactNode } from "react";
 import { createBreadcrumbSchema } from "@/lib/seo/schema";
 import { withDefaultSocial } from "@/lib/seo/metadata";
 
@@ -7,203 +8,264 @@ export const metadata: Metadata = withDefaultSocial(
   {
     title: "Terms and Conditions",
     description:
-      "Read the Terms and Conditions governing use of AlloyPress, editorial coverage, sponsored content, payments, affiliate relationships, intellectual property, privacy, and website use.",
+      "Read the Terms and Conditions governing use of AlloyPress, including editorial independence, paid priority testing, payments, affiliate links, advertising, tools, intellectual property, liability, and governing law.",
     alternates: { canonical: "/terms-and-conditions" },
   },
   "/terms-and-conditions"
 );
 
+type Block =
+  | { type: "p"; text: string }
+  | { type: "contact" };
+
 type TermsSection = {
   number: string;
   title: string;
-  paragraphs: string[];
-  bullets?: string[];
+  blocks: Block[];
 };
+
+const LAST_UPDATED = "December 6, 2026";
+const LAST_UPDATED_SHORT = "DEC 6 · 2026";
+
+const INTRO =
+  "These Terms & Conditions (“Terms”) govern your use of alloypress.com (the “Site”), a website and brand operated from Tamil Nadu, India, and supported by NV Digital, a GST-registered business (“AlloyPress”, “we”, “us”). By using the Site you agree to these Terms and to our [Privacy Policy](/privacy-policy). If you do not agree, please do not use the Site. You must be at least 18 years old to use the Site.";
 
 const termsSections: TermsSection[] = [
   {
     number: "01",
-    title: "Use of Website",
-    paragraphs: [
-      "These Terms and Conditions govern your use of the AlloyPress website and its content, services, and features.",
-      "By accessing or using AlloyPress, you agree to use the website responsibly and in accordance with these terms.",
-      "You must not use the website in a way that is unlawful, abusive, misleading, or intended to interfere with the normal operation of the service.",
-    ],
-    bullets: [
-      "Use the website only for lawful purposes.",
-      "Do not attempt to gain unauthorized access to website systems or data.",
-      "Do not copy, scrape, reproduce, or redistribute substantial website content without permission.",
+    title: "Use of the Site",
+    blocks: [
+      {
+        type: "p",
+        text: "You may use the Site only for lawful purposes. You must not misuse the Site, attempt unauthorized access, interfere with its operation, or overload it. You must not scrape, copy in bulk, or use automated tools to collect substantial parts of our content without our written permission.",
+      },
     ],
   },
   {
     number: "02",
     title: "Editorial Independence",
-    paragraphs: [
-      "AlloyPress maintains editorial independence across its reviews, comparisons, alternatives, news, guides, and educational coverage.",
-      "Our editorial decisions are based on usefulness, testing, research, relevance, and the needs of our readers.",
-      "A commercial relationship does not guarantee a positive review, rating, ranking, inclusion, or recommendation.",
-    ],
-    bullets: [
-      "Editorial conclusions are not guaranteed by payment.",
-      "Sponsored relationships do not automatically determine editorial outcomes.",
-      "Reviews and recommendations may include both strengths and limitations.",
+    blocks: [
+      {
+        type: "p",
+        text: "Our reviews, comparisons and rankings are based on our own testing and our judgment of usefulness. Payment from any company does not buy a positive review or a particular ranking.",
+      },
     ],
   },
   {
     number: "03",
-    title: "Sponsored Content, Paid Placements & Services",
-    paragraphs: [
-      "AlloyPress may offer sponsored content, paid placements, advertising opportunities, article inclusion, reviews, or related services.",
-      "Commercial services are separate from editorial judgment. Payment for a service does not mean that AlloyPress will publish a guaranteed positive result.",
-      "Where applicable, sponsored or commercial relationships may be identified clearly so readers can understand the nature of the relationship.",
-    ],
-    bullets: [
-      "Paid placements are subject to editorial and website requirements.",
-      "We may decline products, services, or requests that do not fit our coverage.",
-      "Commercial arrangements do not require us to make unsupported claims.",
+    title: "Paid Priority Testing & Listings",
+    blocks: [
+      {
+        type: "p",
+        text: "We test tools in our own queue, chosen on our own judgment. Some brands pay us to move their tool up the testing queue or to have it tested sooner. That payment buys speed and queue position only. It does not buy a favorable result, and we will report what we find.",
+      },
+      {
+        type: "p",
+        text: "Where a review or listing involved a paid priority, we will say so. We may decline any request that does not fit our coverage or standards.",
+      },
     ],
   },
   {
     number: "04",
-    title: "Content, Updates & Modifications",
-    paragraphs: [
-      "AlloyPress publishes information about AI tools, software, products, services, companies, and related topics.",
-      "Information can change over time. Product features, pricing, availability, policies, and performance may change after an article is published.",
-      "We may update, revise, replace, or remove content when information changes or when editorial improvements are appropriate.",
-    ],
-    bullets: [
-      "Content may be corrected or updated.",
-      "Older articles may not reflect current product features or pricing.",
-      "AlloyPress may change website features, layouts, or services without prior notice.",
+    title: "Payments, Taxes & Refunds",
+    blocks: [
+      {
+        type: "p",
+        text: "Fees, payment terms, taxes and any refund or cancellation terms for a paid service are agreed in writing with each brand, usually by email, before work begins. The invoice or written agreement will name the business or individual who issues it, and that party is the one you contract with for that engagement. Those terms apply to that engagement.",
+      },
+      {
+        type: "p",
+        text: "Payment is for the agreed service and not for a particular opinion, ranking or result. To ask about a payment or refund, email [contact@alloypress.com](mailto:contact@alloypress.com).",
+      },
     ],
   },
   {
     number: "05",
-    title: "Payments & Refunds",
-    paragraphs: [
-      "Where AlloyPress provides paid services, applicable pricing and payment terms will be communicated for the relevant service.",
-      "Payment covers the agreed service or editorial work. It does not purchase a particular opinion, rating, ranking, or editorial conclusion.",
-      "Any refund or cancellation terms applicable to a particular service will be communicated with that service.",
-    ],
-    bullets: [
-      "Payments do not guarantee positive editorial coverage.",
-      "Payments do not guarantee publication where editorial requirements are not met.",
-      "Service-specific refund terms may apply.",
+    title: "Affiliate Disclosure",
+    blocks: [
+      {
+        type: "p",
+        text: "Some links on the Site are affiliate links, including through platforms such as Impact and PartnerStack. If you buy through them, we may earn a commission at no extra cost to you. This does not influence our editorial opinions.",
+      },
     ],
   },
   {
     number: "06",
-    title: "Affiliate Disclosure",
-    paragraphs: [
-      "Some AlloyPress pages may contain affiliate links. When a reader purchases a product or service through a qualifying affiliate link, AlloyPress may receive a commission.",
-      "Affiliate relationships help support the publication and do not necessarily increase the price paid by the reader.",
-      "Affiliate relationships do not determine our editorial opinions or recommendations.",
-    ],
-    bullets: [
-      "Affiliate links may be used on reviews, lists, comparisons, or resource pages.",
-      "The presence of an affiliate relationship does not guarantee a positive recommendation.",
-      "Readers should review the provider's own terms before purchasing.",
+    title: "Advertising",
+    blocks: [
+      {
+        type: "p",
+        text: "The Site shows advertising served by third-party ad networks. We do not control or endorse the ads or advertisers and are not responsible for their products, claims or practices.",
+      },
     ],
   },
   {
     number: "07",
-    title: "Intellectual Property",
-    paragraphs: [
-      "AlloyPress branding, original articles, written material, design elements, graphics, and other original website materials are protected by applicable intellectual-property laws.",
-      "You may view and use the website for personal and legitimate informational purposes.",
-      "You may not reproduce, republish, sell, distribute, or commercially exploit substantial portions of AlloyPress content without appropriate permission, except where permitted by law.",
-    ],
-    bullets: [
-      "AlloyPress name and branding.",
-      "Original editorial content and written material.",
-      "Original graphics, layouts, and website assets.",
+    title: "Tools & Calculators",
+    blocks: [
+      {
+        type: "p",
+        text: "Tools on the Site are provided for general informational purposes. Their results may be inaccurate or incomplete, and they are not professional, legal, financial or technical advice. You are responsible for how you use the results.",
+      },
+      {
+        type: "p",
+        text: "We may change, limit or remove a tool at any time. You must not use automated means to misuse or overload a tool.",
+      },
     ],
   },
   {
     number: "08",
-    title: "User Conduct",
-    paragraphs: [
-      "You agree not to misuse AlloyPress or use the website in a way that could harm the website, its users, its systems, or its reputation.",
-      "You are responsible for information and material you submit to AlloyPress.",
-    ],
-    bullets: [
-      "Do not submit unlawful, fraudulent, abusive, or misleading material.",
-      "Do not interfere with website security or functionality.",
-      "Do not attempt to impersonate another person or organization.",
-      "Do not use automated methods to abuse or overload the website.",
+    title: "Feedback & Submissions",
+    blocks: [
+      {
+        type: "p",
+        text: "If you send us feedback, comments or other material, you are responsible for it. It must be lawful, must not infringe anyone’s rights, and should not contain personal information.",
+      },
+      {
+        type: "p",
+        text: "You give us a free, worldwide, non-exclusive right to use, adapt and publish your feedback to operate and improve the Site, without naming you. We may remove any submission. You must not impersonate others.",
+      },
     ],
   },
   {
     number: "09",
-    title: "Third-Party Websites & Services",
-    paragraphs: [
-      "AlloyPress may contain links to third-party websites, products, tools, platforms, advertisers, affiliate services, or other external resources.",
-      "We do not control third-party websites and are not responsible for their content, availability, security, privacy practices, or business practices.",
-      "Your use of a third-party website or service is subject to that provider's own terms and policies.",
-    ],
-    bullets: [
-      "Third-party availability may change without notice.",
-      "Third-party pricing and features may change.",
-      "Review the relevant provider's terms and privacy policy before using its service.",
+    title: "Intellectual Property",
+    blocks: [
+      {
+        type: "p",
+        text: "The AlloyPress name, logo, articles, graphics and other content are owned by us or our licensors and are protected by copyright, trademark and other laws. You may share short excerpts with a link back to the original page. Any other reproduction needs our written permission.",
+      },
+      {
+        type: "p",
+        text: "If you believe content on the Site infringes your rights, email [contact@alloypress.com](mailto:contact@alloypress.com) with the page address and details of your claim.",
+      },
     ],
   },
   {
     number: "10",
-    title: "Disclaimer of Warranties",
-    paragraphs: [
-      "AlloyPress content is provided for general informational and editorial purposes.",
-      "Although we aim to publish useful and accurate information, we do not guarantee that every article, recommendation, product detail, price, feature, or claim will always be complete, current, uninterrupted, or error-free.",
-      "AI products and services can change rapidly, and readers should verify important information directly with the relevant provider.",
-    ],
-    bullets: [
-      "No guarantee of uninterrupted website availability.",
-      "No guarantee that third-party product information will remain unchanged.",
-      "No guarantee that a product will meet a particular user's individual requirements.",
+    title: "Content Updates & Accuracy",
+    blocks: [
+      {
+        type: "p",
+        text: "Prices, features and other details of third-party products change, sometimes after we publish. We may update or remove content at any time. Content is provided for general information, and we do not guarantee it is complete, current or error-free.",
+      },
     ],
   },
   {
     number: "11",
-    title: "Limitation of Liability",
-    paragraphs: [
-      "To the extent permitted by applicable law, AlloyPress will not be responsible for indirect, incidental, special, consequential, or similar losses arising from use of the website or reliance on its content.",
-      "Nothing in these terms is intended to exclude or limit liability that cannot legally be excluded or limited.",
-      "Users are responsible for evaluating whether a product, service, or recommendation is suitable for their own circumstances.",
+    title: "Third-Party Sites & Services",
+    blocks: [
+      {
+        type: "p",
+        text: "The Site links to third-party websites and services. We do not control them and are not responsible for their content, products or practices. Their own terms and privacy policies apply when you use them.",
+      },
     ],
   },
   {
     number: "12",
-    title: "Privacy",
-    paragraphs: [
-      "Your use of AlloyPress is also subject to our Privacy Policy.",
-      "The Privacy Policy explains how information may be collected, used, retained, protected, and shared through the website and related services.",
-    ],
-    bullets: [
-      "Review our Privacy Policy for information about data practices.",
-      "You may also review our Do Not Sell My Personal Information page for applicable privacy choices.",
+    title: "Privacy & Cookies",
+    blocks: [
+      {
+        type: "p",
+        text: "Our [Privacy Policy](/privacy-policy) explains how we handle personal information, including our use of analytics and session replay tools. California and other US state residents can use our [Do Not Sell or Share My Personal Information](/do-not-sell-my-info) page.",
+      },
     ],
   },
   {
     number: "13",
-    title: "Changes to These Terms",
-    paragraphs: [
-      "AlloyPress may update these Terms and Conditions from time to time to reflect changes to the website, services, business practices, or applicable requirements.",
-      "When changes are made, the updated version will be posted on this page.",
-      "Your continued use of the website after updated terms are posted indicates your acceptance of the revised terms to the extent permitted by law.",
+    title: "Disclaimer of Warranties",
+    blocks: [
+      {
+        type: "p",
+        text: "The Site and its content are provided “as is” and “as available”, without warranties of any kind, express or implied, including fitness for a particular purpose and non-infringement, to the fullest extent permitted by law.",
+      },
     ],
   },
   {
     number: "14",
-    title: "Governing Law",
-    paragraphs: [
-      "These Terms and Conditions are subject to applicable laws and legal requirements relevant to AlloyPress and its operations.",
-      "Any dispute will be handled in accordance with applicable law and the appropriate jurisdiction.",
+    title: "Limitation of Liability",
+    blocks: [
+      {
+        type: "p",
+        text: "To the fullest extent permitted by law, AlloyPress and its owners, employees and contributors are not liable for any indirect, incidental, special or consequential loss, or for loss of profits, revenue, data or goodwill, arising from your use of or inability to use the Site.",
+      },
+      {
+        type: "p",
+        text: "Our total liability for any claim relating to the Site or a paid service is limited to the amount you paid us for that service in the 12 months before the claim.",
+      },
+      {
+        type: "p",
+        text: "Nothing in these Terms excludes liability that cannot be excluded by law, or affects any mandatory consumer rights you have in your country.",
+      },
     ],
   },
   {
     number: "15",
-    title: "Contact Information",
-    paragraphs: [
-      "If you have questions about these Terms and Conditions, our editorial policies, commercial services, or use of the AlloyPress website, please contact us.",
+    title: "Indemnity",
+    blocks: [
+      {
+        type: "p",
+        text: "You agree to compensate us for losses, claims and costs (including reasonable legal fees) arising from your breach of these Terms or your misuse of the Site.",
+      },
+    ],
+  },
+  {
+    number: "16",
+    title: "Suspension & Termination",
+    blocks: [
+      {
+        type: "p",
+        text: "We may suspend or end your access to the Site or any paid service at any time if you breach these Terms or misuse the Site. Sections that by their nature should survive termination (such as intellectual property, disclaimers, liability and governing law) will survive.",
+      },
+    ],
+  },
+  {
+    number: "17",
+    title: "Governing Law & Disputes",
+    blocks: [
+      {
+        type: "p",
+        text: "These Terms are governed by the laws of India. Before starting any legal action, please contact us at [contact@alloypress.com](mailto:contact@alloypress.com) so we can try to resolve the matter informally within 30 days.",
+      },
+      {
+        type: "p",
+        text: "If it is not resolved, the courts at Thoothukudi or Tirunelveli, Tamil Nadu, India have exclusive jurisdiction, subject to any mandatory rights you have under the laws of your own country.",
+      },
+    ],
+  },
+  {
+    number: "18",
+    title: "General",
+    blocks: [
+      {
+        type: "p",
+        text: "If any part of these Terms is found unenforceable, the rest remains in effect. These Terms and the Privacy Policy are the entire agreement between you and us about the Site. You may not transfer your rights under these Terms. We are not responsible for delays or failures caused by events beyond our reasonable control. We may send notices to you by email or by posting on the Site.",
+      },
+    ],
+  },
+  {
+    number: "19",
+    title: "Changes to These Terms",
+    blocks: [
+      {
+        type: "p",
+        text: "We may update these Terms. The updated version will be posted here with a new “Last updated” date. Your continued use of the Site after the change means you accept the updated Terms. For material changes to a paid engagement, we will tell the brand concerned.",
+      },
+    ],
+  },
+  {
+    number: "20",
+    title: "Contact",
+    blocks: [
+      { type: "p", text: "AlloyPress, Tamil Nadu, India" },
+      {
+        type: "p",
+        text: "**Email:** [contact@alloypress.com](mailto:contact@alloypress.com)",
+      },
+      {
+        type: "p",
+        text: "**Grievance Officer:** Zainab, Co-founder, [contact@alloypress.com](mailto:contact@alloypress.com)",
+      },
     ],
   },
 ];
@@ -218,6 +280,58 @@ const breadcrumbSchema = {
   ],
 };
 
+/**
+ * Tiny inline renderer: supports [label](href) links and **bold**.
+ */
+function renderInline(text: string): ReactNode[] {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
+
+  return parts.map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const [, label, href] = link;
+      const external = /^https?:\/\//.test(href);
+      return (
+        <a
+          key={index}
+          href={href}
+          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          {label}
+        </a>
+      );
+    }
+
+    const bold = part.match(/^\*\*([^*]+)\*\*$/);
+    if (bold) {
+      return <strong key={index}>{bold[1]}</strong>;
+    }
+
+    return part;
+  });
+}
+
+function renderBlock(block: Block, index: number) {
+  switch (block.type) {
+    case "p":
+      return <p key={index}>{renderInline(block.text)}</p>;
+
+    case "contact":
+      return (
+        <a
+          key={index}
+          className="terms-contact-link"
+          href="mailto:contact@alloypress.com"
+        >
+          contact@alloypress.com ↗
+        </a>
+      );
+
+    default:
+      return null;
+  }
+}
+
 export default function TermsPage() {
   return (
     <>
@@ -229,120 +343,106 @@ export default function TermsPage() {
         }}
       />
       <main className="terms-page">
-      <style dangerouslySetInnerHTML={{ __html: styles }} />
+        <style dangerouslySetInnerHTML={{ __html: styles }} />
 
-      <section className="terms-hero">
-        <div className="terms-hero-grid" aria-hidden="true" />
-        <div className="terms-hero-glow" aria-hidden="true" />
+        <section className="terms-hero">
+          <div className="terms-hero-grid" aria-hidden="true" />
+          <div className="terms-hero-glow" aria-hidden="true" />
 
-        <div className="terms-container terms-hero-inner">
-          <div className="terms-kicker">
-            <span />
-            LEGAL · ALLOYPRESS
+          <div className="terms-container terms-hero-inner">
+            <div className="terms-kicker">
+              <span />
+              LEGAL · ALLOYPRESS
+            </div>
+
+            <h1>
+              Terms &amp;
+              <br />
+              <em>Conditions.</em>
+            </h1>
+
+            <p>
+              The rules that apply when you use AlloyPress, read our coverage,
+              or work with us.
+            </p>
+
+            <div className="terms-hero-meta">
+              <span>DOCUMENT · TERMS-01</span>
+              <span>LAST UPDATED · {LAST_UPDATED.toUpperCase()}</span>
+            </div>
           </div>
+        </section>
 
-          <h1>
-            Terms &amp;
-            <br />
-            <em>Conditions.</em>
-          </h1>
+        <section className="terms-content">
+          <div className="terms-container">
+            <div className="terms-layout">
+              <aside className="terms-sidebar" aria-label="Legal navigation">
+                <div className="sidebar-label">LEGAL DOCUMENTS</div>
 
-          <p>
-            The rules that apply when you use AlloyPress, read our coverage,
-            or work with us.
-          </p>
-
-          <div className="terms-hero-meta">
-            <span>DOCUMENT · TERMS-01</span>
-            <span>LAST UPDATED · 2026</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="terms-content">
-        <div className="terms-container">
-          <div className="terms-layout">
-            <aside className="terms-sidebar" aria-label="Legal navigation">
-              <div className="sidebar-label">LEGAL DOCUMENTS</div>
-
-              <a className="active" href="#terms">
-                <span>01</span>
-                Terms &amp; Conditions
-              </a>
-
-              <a href="/privacy-policy">
-                <span>02</span>
-                Privacy Policy
-              </a>
-
-              <a href="/do-not-sell-my-info">
-                <span>03</span>
-                Do Not Sell My Info
-              </a>
-
-              <div className="sidebar-note">
-                <span className="note-dot" />
-                Questions?
-                <a href="mailto:contact@alloypress.com">
-                  Contact AlloyPress ↗
+                <a className="active" href="#terms">
+                  <span>01</span>
+                  Terms &amp; Conditions
                 </a>
-              </div>
-            </aside>
 
-            <article id="terms" className="terms-document">
-              <header className="document-intro">
-                <div>
-                  <span className="document-label">TERMS AND CONDITIONS</span>
-                  <h2>Terms that keep the publication straightforward.</h2>
+                <a href="/privacy-policy">
+                  <span>02</span>
+                  Privacy Policy
+                </a>
+
+                <a href="/do-not-sell-my-info">
+                  <span>03</span>
+                  Do Not Sell My Info
+                </a>
+
+                <div className="sidebar-note">
+                  <span className="note-dot" />
+                  Questions?
+                  <a href="mailto:contact@alloypress.com">
+                    Contact AlloyPress ↗
+                  </a>
                 </div>
-                <span className="document-date">MAY · 2026</span>
-              </header>
+              </aside>
 
-              <div className="document-body">
-                {termsSections.map((section) => (
-                  <section className="term-section" key={section.number}>
-                    <div className="term-index">{section.number}</div>
+              <article id="terms" className="terms-document">
+                <header className="document-intro">
+                  <div>
+                    <span className="document-label">
+                      TERMS AND CONDITIONS
+                    </span>
+                    <h2>Terms that keep the publication straightforward.</h2>
+                  </div>
+                  <span className="document-date">{LAST_UPDATED_SHORT}</span>
+                </header>
 
-                    <div className="term-copy">
-                      <h3>{section.title}</h3>
+                <div className="document-notice">
+                  <strong>Last Updated: {LAST_UPDATED}</strong>
+                  <p>{renderInline(INTRO)}</p>
+                </div>
 
-                      {section.paragraphs.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
+                <div className="document-body">
+                  {termsSections.map((section) => (
+                    <section className="term-section" key={section.number}>
+                      <div className="term-index">{section.number}</div>
 
-                      {section.bullets && section.bullets.length > 0 && (
-                        <ul>
-                          {section.bullets.map((bullet) => (
-                            <li key={bullet}>
-                              <span>+</span>
-                              {bullet}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <div className="term-copy">
+                        <h3>{section.title}</h3>
+                        {section.blocks.map((block, index) =>
+                          renderBlock(block, index)
+                        )}
+                      </div>
+                    </section>
+                  ))}
+                </div>
 
-                      {section.title === "Contact Information" && (
-                        <a
-                          className="terms-contact-link"
-                          href="mailto:contact@alloypress.com"
-                        >
-                          contact@alloypress.com ↗
-                        </a>
-                      )}
-                    </div>
-                  </section>
-                ))}
-              </div>
-
-              <footer className="document-footer">
-                <span>END OF DOCUMENT</span>
-                <span>ALLOYPRESS · TERMS-01</span>
-              </footer>
-            </article>
+                <footer className="document-footer">
+                  <span>END OF DOCUMENT</span>
+                  <span>ALLOYPRESS · TERMS-01</span>
+                </footer>
+              </article>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
     </>
   );
 }
@@ -471,7 +571,7 @@ const styles = `
 
 .terms-sidebar>a{
   display:grid;
-  grid-template-columns:27px 1fr;
+  grid-template-columns:30px 1fr;
   gap:8px;
   align-items:center;
   padding:9px 0;
@@ -483,7 +583,7 @@ const styles = `
 
 .terms-sidebar>a span{
   color:var(--text-muted);
-  font:700 var(--text-xs)/1 var(--font-mono);
+  font:700 11px/1 var(--font-mono);
 }
 
 .terms-sidebar>a:hover,
@@ -560,6 +660,32 @@ const styles = `
   font:600 var(--text-xs)/1.3 var(--font-mono);
 }
 
+.document-notice{
+  padding:20px 38px;
+  border-bottom:1px solid var(--border);
+  background:var(--brand-subtle);
+}
+
+.document-notice strong{
+  display:block;
+  margin-bottom:7px;
+  color:var(--text-primary);
+  font:700 var(--text-sm)/1.5 var(--font-ui);
+}
+
+.document-notice p{
+  max-width:820px;
+  margin:0;
+  color:var(--text-secondary);
+  font:400 var(--text-md)/1.75 var(--font-body);
+}
+
+.document-notice p a{
+  color:var(--brand);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
 .term-section{
   display:grid;
   grid-template-columns:58px minmax(0,1fr);
@@ -595,43 +721,31 @@ const styles = `
   font:400 var(--text-md)/1.82 var(--font-body);
 }
 
-.term-copy p:last-of-type{
-  margin-bottom:0;
+.term-copy strong{
+  color:var(--text-primary);
+  font-weight:700;
 }
 
-.term-copy ul{
-  display:grid;
-  gap:8px;
-  max-width:820px;
-  margin:18px 0 0;
-  padding:0;
-  list-style:none;
-}
-
-.term-copy li{
-  position:relative;
-  padding:11px 13px 11px 35px;
-  border:1px solid var(--brand-soft);
-  border-radius:var(--radius-sm);
-  background:var(--brand-subtle);
-  color:var(--text-secondary);
-  font:600 var(--text-sm)/1.55 var(--font-ui);
-}
-
-.term-copy li>span{
-  position:absolute;
-  left:13px;
-  top:12px;
+.term-copy p a{
   color:var(--brand);
-  font:700 12px/1 var(--font-mono);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+.term-copy p a:hover{
+  text-decoration:none;
+}
+
+.term-copy>*:last-child{
+  margin-bottom:0;
 }
 
 .terms-contact-link{
   display:inline-flex;
-  margin-top:17px;
+  margin-top:10px;
   color:var(--brand);
   text-decoration:none;
-  font:700 12px/1.5 var(--font-mono);
+  font:700 14px/1.5 var(--font-mono);
 }
 
 .terms-contact-link:hover{
@@ -653,12 +767,6 @@ const styles = `
 html[data-theme="dark"] .terms-page,
 html.dark .terms-page,
 body.dark .terms-page{
-  --terms-bg:var(--background-base);
-  --terms-paper:var(--card);
-  --terms-ink:var(--text-primary);
-  --terms-text:var(--text-secondary);
-  --terms-muted:var(--text-muted);
-  --terms-line:var(--border-soft);
   background:var(--background-base);
   color:var(--text-primary);
 }
@@ -716,6 +824,13 @@ body.dark .document-intro h2{
   color:var(--text-primary);
 }
 
+html[data-theme="dark"] .document-notice,
+html.dark .document-notice,
+body.dark .document-notice{
+  background:var(--brand-subtle);
+  border-color:var(--border);
+}
+
 html[data-theme="dark"] .term-section,
 html.dark .term-section,
 body.dark .term-section{
@@ -724,7 +839,10 @@ body.dark .term-section{
 
 html[data-theme="dark"] .term-copy h3,
 html.dark .term-copy h3,
-body.dark .term-copy h3{
+body.dark .term-copy h3,
+html[data-theme="dark"] .term-copy strong,
+html.dark .term-copy strong,
+body.dark .term-copy strong{
   color:var(--text-primary);
 }
 
@@ -732,14 +850,6 @@ html[data-theme="dark"] .term-copy p,
 html.dark .term-copy p,
 body.dark .term-copy p{
   color:var(--text-secondary);
-}
-
-html[data-theme="dark"] .term-copy li,
-html.dark .term-copy li,
-body.dark .term-copy li{
-  color:var(--text-secondary);
-  background:var(--brand-subtle);
-  border-color:var(--brand-soft);
 }
 
 html[data-theme="dark"] .document-footer,
@@ -849,6 +959,15 @@ body.dark .document-footer{
     margin-top:14px;
   }
 
+  .document-notice{
+    padding:18px 19px;
+  }
+
+  .document-notice p{
+    font-size:15px;
+    line-height:1.75;
+  }
+
   .term-section{
     grid-template-columns:31px minmax(0,1fr);
     gap:10px;
@@ -856,27 +975,26 @@ body.dark .document-footer{
   }
 
   .term-index{
-    font-size:9px;
+    font-size:11px;
   }
 
   .term-copy h3{
     margin-bottom:11px;
-    font-size:18px;
+    font-size:19px;
   }
 
   .term-copy p{
-    font-size:14px;
-    line-height:1.78;
+    font-size:15px;
+    line-height:1.75;
   }
 
-  .term-copy li{
-    font-size:11px;
-    line-height:1.55;
+  .terms-contact-link{
+    font-size:13px;
   }
 
   .document-footer{
     padding:14px 19px;
-    font-size:7px;
+    font-size:10px;
   }
 }
 
@@ -888,9 +1006,7 @@ body.dark .document-footer{
 }
 
 .terms-page .terms-hero p,
-.terms-page .document-notice p,
 .terms-page .term-copy p,
-.terms-page .term-copy li,
 .terms-page .terms-sidebar>a,
 .terms-page .sidebar-note {
   color:var(--text-secondary);

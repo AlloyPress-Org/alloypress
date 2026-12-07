@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import type { ReactNode } from "react";
 import { withDefaultSocial } from "@/lib/seo/metadata";
 
 import { createBreadcrumbSchema } from "@/lib/seo/schema";
@@ -8,7 +9,7 @@ export const metadata: Metadata = withDefaultSocial(
   {
     title: "Do Not Sell or Share My Personal Information | AlloyPress",
     description:
-      "Learn how AlloyPress handles personal information and how to submit a request regarding the sale or sharing of personal information.",
+      "Learn how to opt out of the sale or sharing of your personal information on AlloyPress under the CCPA/CPRA and similar US state laws, and how to submit a privacy request.",
     alternates: { canonical: "/do-not-sell-my-info" },
     robots: { index: true, follow: true },
   },
@@ -20,17 +21,77 @@ const breadcrumbSchema = {
   "@graph": [
     createBreadcrumbSchema([
       { name: "Home", url: "/" },
-      { name: "Do Not Sell or Share My Personal Information", url: "/do-not-sell-my-info" },
+      {
+        name: "Do Not Sell or Share My Personal Information",
+        url: "/do-not-sell-my-info",
+      },
     ]),
   ],
 };
 
-const rights = [
-  "Request access to your personal information",
-  "Request the deletion of your information",
-  "Request information regarding collected data",
-  "Opt out of certain tracking technologies through your browser settings",
+const LAST_UPDATED = "December 6, 2026";
+
+const INTRO =
+  "This page explains your choices under the California Consumer Privacy Act as amended by the California Privacy Rights Act (CCPA/CPRA), and similar laws in other US states, including the right to opt out of the “sale” or “sharing” of your personal information. It applies to AlloyPress, the website at alloypress.com, operated from India. It is part of our [Privacy Policy](/privacy-policy).";
+
+const optOutOptions = [
+  "**Global Privacy Control:** if your browser or extension sends a Global Privacy Control (GPC) signal, we treat it as a request to opt out of sale and sharing for that browser, where our tools support it.",
+  "**By email:** write to [contact@alloypress.com](mailto:contact@alloypress.com) with the subject “Do Not Sell or Share” and the email address you want us to opt out. We will confirm once it is done.",
+  "**Browser settings:** block or delete cookies in your browser settings.",
+  "**Advertising opt-out tools:** you can opt out of interest-based advertising from participating companies at [optout.aboutads.info](https://optout.aboutads.info/) and [networkadvertising.org/choices](https://www.networkadvertising.org/choices/). Visitors in Europe can use [youronlinechoices.com](https://www.youronlinechoices.com/). Google users can manage ad personalization at [adssettings.google.com](https://adssettings.google.com/).",
+  "**Analytics:** use the [Google Analytics opt-out add-on](https://tools.google.com/dlpage/gaoptout). To learn how Microsoft handles Clarity data, see the [Microsoft Privacy Statement](https://www.microsoft.com/privacy/privacystatement).",
 ];
+
+const otherRights = [
+  "tell you what personal information we have collected about you, and why;",
+  "delete or correct your personal information;",
+  "limit our use of sensitive personal information (we do not collect it on purpose, and we ask you not to include it in feedback or messages); and",
+  "not treat you differently for using any of these rights.",
+];
+
+/**
+ * Tiny inline renderer: supports [label](href) links and **bold**.
+ */
+function renderInline(text: string): ReactNode[] {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
+
+  return parts.map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const [, label, href] = link;
+      const external = /^https?:\/\//.test(href);
+      return (
+        <a
+          key={index}
+          href={href}
+          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          {label}
+        </a>
+      );
+    }
+
+    const bold = part.match(/^\*\*([^*]+)\*\*$/);
+    if (bold) {
+      return <strong key={index}>{bold[1]}</strong>;
+    }
+
+    return part;
+  });
+}
+
+function NumberedList({ items }: { items: string[] }) {
+  return (
+    <ul className="dns-rights">
+      {items.map((item, index) => (
+        <li key={item}>
+          <span>{String(index + 1).padStart(2, "0")}</span>
+          <p>{renderInline(item)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function DoNotSellPage() {
   return (
@@ -67,7 +128,7 @@ export default function DoNotSellPage() {
 
             <div className="dns-meta">
               <span>LAST UPDATED</span>
-              <strong>May 14, 2026</strong>
+              <strong>{LAST_UPDATED}</strong>
             </div>
           </div>
         </section>
@@ -83,85 +144,97 @@ export default function DoNotSellPage() {
                 </div>
               </div>
 
-              <p>
-                At AlloyPress, we respect your privacy and are committed to
-                protecting your personal information.
-              </p>
-
-              <p>
-                Under certain privacy laws, including the California Consumer
-                Privacy Act (CCPA) and California Privacy Rights Act (CPRA),
-                users may have the right to request that businesses do not sell
-                or share their personal information.
-              </p>
+              <p>{renderInline(INTRO)}</p>
 
               <div className="dns-callout">
                 <span className="dns-callout-icon">✓</span>
                 <div>
-                  <strong>AlloyPress does not sell personal information</strong>
+                  <strong>
+                    We do not sell your personal information for money
+                  </strong>
                   <p>
-                    AlloyPress does not sell personal information to third
-                    parties for monetary compensation.
+                    We do not sell your personal information to third parties
+                    in exchange for money. We do not knowingly sell or share
+                    the personal information of anyone under 18.
                   </p>
                 </div>
               </div>
 
-              <h3>How information may still be collected</h3>
+              <h3>What we do with personal information</h3>
 
               <p>
-                However, some third-party advertising, analytics, affiliate, or
-                tracking services used on our website may collect limited
-                information through cookies or similar technologies to improve
-                user experience, analytics, advertising performance, or
-                affiliate tracking.
+                However, these laws define “sale” and “sharing” broadly.
+                Analytics, advertising, affiliate and tracking tools on our
+                Site (such as Google Analytics, Microsoft Clarity, affiliate
+                platforms and advertising networks) may collect identifiers,
+                device information and browsing activity through cookies and
+                similar technologies.
               </p>
 
-              <h3>Your privacy choices</h3>
+              <p>
+                Some of that activity may count as a “sale” or “sharing” for
+                cross-context behavioral advertising under these laws. We treat
+                it that way for the purposes of your opt-out rights.
+              </p>
 
-              <p>You may:</p>
+              <h3>How to opt out</h3>
 
-              <ul className="dns-rights">
-                {rights.map((right, index) => (
-                  <li key={right}>
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <p>{right}</p>
-                  </li>
-                ))}
-              </ul>
+              <NumberedList items={optOutOptions} />
+
+              <p>
+                We cannot opt you out of data that third parties collect on
+                their own sites.
+              </p>
+
+              <h3>Other privacy rights you may have</h3>
+
+              <p>Depending on where you live, you may also ask us to:</p>
+
+              <NumberedList items={otherRights} />
 
               <div className="dns-request">
                 <span className="dns-kicker">SUBMIT A REQUEST</span>
                 <h3>Want to make a privacy-related request?</h3>
                 <p>
-                  If you would like to submit a privacy-related request,
-                  please contact us at:
+                  Email us with “Privacy Request” in the subject and say what
+                  you want.
                 </p>
 
-                <a href="mailto:contact@alloypress.com">
+                <a href="mailto:contact@alloypress.com?subject=Privacy%20Request">
                   contact@alloypress.com <span>↗</span>
                 </a>
 
                 <p className="dns-small">
-                  We may need to verify your identity before processing certain
-                  requests.
+                  We may ask you to confirm your identity, for example by
+                  replying from the email address we hold for you, before we
+                  act on a request. You may use an authorized agent to make a
+                  request for you.
                 </p>
               </div>
 
-              <h3>More information</h3>
-
               <p>
-                For additional details about how we collect, use, and protect
-                information, please review our Privacy Policy.
+                We aim to respond within 45 days, and may extend this once by a
+                further 45 days if we tell you why. If we deny a request, you
+                may reply to ask us to reconsider, or contact your state
+                attorney general.
               </p>
 
+              <h3>Residents outside the US</h3>
+
               <p>
-                Website:{" "}
-                <a
-                  href="https://alloypress.com"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  https://alloypress.com
+                Visitors from the EEA, UK, Switzerland and India have
+                additional rights, described in our{" "}
+                <a href="/privacy-policy">Privacy Policy</a>.
+              </p>
+
+              <h3>Contact</h3>
+
+              <p>AlloyPress, Tamil Nadu, India</p>
+
+              <p>
+                <strong>Email:</strong>{" "}
+                <a href="mailto:contact@alloypress.com">
+                  contact@alloypress.com
                 </a>
               </p>
             </article>
@@ -184,17 +257,17 @@ export default function DoNotSellPage() {
                 <span className="dns-side-index">02 / PRIVACY</span>
                 <h3>Keep your request clear</h3>
                 <p>
-                  Tell us what you are requesting and provide enough
-                  information for us to verify and process the request.
+                  Tell us what you are requesting and use “Privacy Request” or
+                  “Do Not Sell or Share” in the subject line.
                 </p>
               </div>
 
               <div className="dns-side-card dns-side-note">
                 <span className="dns-side-index">03 / RESPONSE</span>
-                <h3>Identity verification</h3>
+                <h3>Response time</h3>
                 <p>
-                  Certain requests may require verification before they can be
-                  processed.
+                  We aim to respond within 45 days. We may ask you to verify
+                  your identity before acting on a request.
                 </p>
               </div>
             </aside>
@@ -381,6 +454,10 @@ const styles = `
   margin: 0 0 22px;
 }
 
+.dns-document > p strong {
+  color: var(--text-primary);
+}
+
 .dns-document h3 {
   margin: 34px 0 12px;
   color: var(--text-primary);
@@ -415,19 +492,19 @@ const styles = `
   display: block;
   margin: 2px 0 7px;
   color: var(--text-primary);
-  font: 700 15px/1.35 var(--font-ui);
+  font: 700 17px/1.35 var(--font-ui);
 }
 
 .dns-callout p {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 var(--text-md)/1.65 var(--font-body);
+  font: 400 var(--text-md)/1.7 var(--font-body);
 }
 
 .dns-rights {
   display: grid;
   gap: 0;
-  margin: 16px 0 30px;
+  margin: 16px 0 26px;
   padding: 0;
   list-style: none;
   border: 1px solid var(--border);
@@ -438,9 +515,9 @@ const styles = `
 .dns-rights li {
   display: grid;
   grid-template-columns: 38px 1fr;
-  align-items: center;
+  align-items: start;
   gap: 14px;
-  padding: 15px 18px;
+  padding: 16px 18px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -456,16 +533,27 @@ const styles = `
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--brand-hover);
-  font: 700 9px/1 var(--font-mono);
+  font: 700 11px/1 var(--font-mono);
 }
 
 .dns-rights p {
-  margin: 0 !important;
-  color: var(--text-primary) !important;
-  font-family: var(--font-ui) !important;
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-  font-weight: 600 !important;
+  margin: 3px 0 0 !important;
+  color: var(--text-secondary) !important;
+  font-family: var(--font-body) !important;
+  font-size: 15.5px !important;
+  line-height: 1.7 !important;
+  font-weight: 400 !important;
+}
+
+.dns-rights strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.dns-rights a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-word;
 }
 
 .dns-request {
@@ -499,18 +587,24 @@ const styles = `
   text-decoration: none;
 }
 
+.dns-document > p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .dns-request a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 700 13px/1 var(--font-mono);
+  font: 700 15px/1 var(--font-mono);
 }
 
 .dns-request .dns-small {
   margin-top: 18px;
   margin-bottom: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .dns-sidebar {
@@ -547,7 +641,7 @@ const styles = `
 .dns-side-card p {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 13px/1.7 var(--font-body);
+  font: 400 15px/1.7 var(--font-body);
 }
 
 .dns-side-primary > a {
@@ -567,13 +661,13 @@ const styles = `
   display: block;
   margin-bottom: 12px;
   color: var(--brand-hover);
-  font: 700 9px/1 var(--font-mono);
+  font: 700 11px/1 var(--font-mono);
   letter-spacing: .08em;
 }
 
 .dns-side-note h3 {
   margin: 0 0 7px;
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .dns-bottom {
@@ -682,8 +776,13 @@ const styles = `
     line-height: 1.78;
   }
 
+  .dns-rights p {
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+  }
+
   .dns-document h3 {
-    font-size: 18px;
+    font-size: 19px;
     margin-top: 28px;
   }
 
@@ -697,12 +796,17 @@ const styles = `
 
   .dns-rights li {
     grid-template-columns: 32px 1fr;
-    padding: 13px 12px;
+    padding: 14px 12px;
     gap: 10px;
   }
 
   .dns-request {
     padding: 22px 18px;
+  }
+
+  .dns-request a {
+    font-size: 14px;
+    word-break: break-all;
   }
 
   .dns-bottom {
@@ -805,6 +909,10 @@ const styles = `
 
 .dns-page .dns-request p {
   color: var(--text-secondary);
+}
+
+.dns-page .dns-request .dns-small {
+  color: var(--text-muted);
 }
 
 .dns-page .dns-document a,

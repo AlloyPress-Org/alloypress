@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import type { ReactNode } from "react";
 import { withDefaultSocial } from "@/lib/seo/metadata";
 
 import { createBreadcrumbSchema } from "@/lib/seo/schema";
@@ -8,239 +9,353 @@ export const metadata: Metadata = withDefaultSocial(
   {
     title: "Privacy Policy",
     description:
-      "Learn how AlloyPress collects, uses, protects, and retains information, including cookies, analytics, affiliate links, advertising, GDPR and CCPA privacy rights.",
+      "Learn how AlloyPress collects, uses, shares, and protects personal information, including cookies, analytics, session replay, affiliate links, advertising, and your rights under India's DPDP Act, GDPR, and US state privacy laws.",
     alternates: { canonical: "/privacy-policy" },
   },
   "/privacy-policy"
 );
 
+type Block =
+  | { type: "p"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "h4"; text: string }
+  | { type: "table"; headers: string[]; rows: string[][] }
+  | { type: "contact" };
+
 type PrivacySection = {
   number: string;
   title: string;
-  paragraphs: string[];
-  bullets?: string[];
-  footerParagraphs?: string[];
-  extraBullets?: string[];
-  endingParagraphs?: string[];
+  blocks: Block[];
 };
+
+const LAST_UPDATED = "December 6, 2026";
+const LAST_UPDATED_SHORT = "DEC 6 · 2026";
 
 const privacySections: PrivacySection[] = [
   {
     number: "01",
-    title: "Information We Collect",
-    paragraphs: [
-      "We may collect personal or non-personal information from visitors when they use, interact with, or contact AlloyPress.",
-      "The information we may collect includes:",
-    ],
-    bullets: [
-      "Your name",
-      "Email address",
-      "Contact information",
-      "IP address",
-      "Browser type",
-      "Device information",
-      "Pages viewed",
-      "Referral information",
-      "Communication details",
+    title: "Who Is Responsible for Your Information",
+    blocks: [
+      {
+        type: "p",
+        text: 'AlloyPress, operated from Tamil Nadu, India, is responsible for your information (called the "Data Fiduciary" under India\'s Digital Personal Data Protection Act, 2023, and the "controller" under the GDPR). You can reach us at [contact@alloypress.com](mailto:contact@alloypress.com).',
+      },
     ],
   },
   {
     number: "02",
-    title: "How We Use Your Information",
-    paragraphs: [
-      "We may use collected information for purposes such as:",
-    ],
-    bullets: [
-      "Operating and maintaining the website",
-      "Improving user experience",
-      "Personalized content",
-      "Website analytics and usage",
-      "Affiliate-related services",
-      "Improving website performance",
-      "Responding to inquiries",
-      "Personalized services",
-      "Improving user experience and content",
+    title: "Information We Collect",
+    blocks: [
+      { type: "h4", text: "Information you give us" },
+      {
+        type: "ul",
+        items: [
+          "Your email address (and name, if you give it) when you subscribe to our newsletter.",
+          "Your name, email address and message when you contact us or ask about our services.",
+          "Feedback you submit through the tools page. We do not ask for personal information in feedback and do not need it, so please do not include any.",
+        ],
+      },
+      { type: "h4", text: "Information collected automatically" },
+      {
+        type: "ul",
+        items: [
+          "IP address, approximate location derived from the IP address, browser type, device and operating system, internet service provider, and language.",
+          "Pages viewed, referring pages, click data, scrolling, mouse movements, time on page and timestamps.",
+          "Cookie and similar identifiers placed by our analytics, affiliate and advertising partners (see Cookies below).",
+        ],
+      },
+      {
+        type: "p",
+        text: "We do not require you to create an account or log in, and we do not ask for payment details on the Site.",
+      },
+      { type: "h4", text: "Information from partners" },
+      {
+        type: "p",
+        text: "Affiliate networks may tell us that a click or purchase came from our Site. This is usually reported without identifying you personally.",
+      },
     ],
   },
   {
     number: "03",
-    title: "Cookies & Tracking Technologies",
-    paragraphs: [
-      "AlloyPress may use cookies and similar technologies to understand how visitors use the website and to improve the user experience.",
-      "These technologies may include:",
-    ],
-    bullets: [
-      "Improve website functionality",
-      "Analyze visitor behavior",
-      "Measure website and advertising performance",
-      "Understand website usage",
-      "Support affiliate tracking and analytics",
-    ],
-    footerParagraphs: [
-      "Cookies are small data files stored on your browser or device.",
-      "You may disable cookies through your browser settings. However, some parts of the website may not function properly if cookies are disabled.",
+    title: "How We Use Information",
+    blocks: [
+      {
+        type: "ul",
+        items: [
+          "To run, secure and improve the Site and our tools.",
+          "To understand how visitors use the Site, including through analytics, heatmaps and session replay.",
+          "To send the newsletter you asked for and to reply to your messages and requests.",
+          "To earn affiliate commissions, show advertising and measure how affiliate links and ads perform.",
+          "To detect fraud, abuse and security problems.",
+          "To meet legal obligations and enforce our [Terms & Conditions](/terms-and-conditions).",
+        ],
+      },
     ],
   },
   {
     number: "04",
-    title: "Affiliate Links & Monetization",
-    paragraphs: [
-      "Some pages on AlloyPress may contain affiliate links.",
-      "If you purchase products or services through affiliate links, we may earn a commission at no additional cost to you.",
-      "Affiliate partners may collect certain information when you interact with their links, cookies, or tracking technologies.",
-      "These affiliate relationships do not influence our editorial integrity or recommendations.",
+    title: "Our Legal Bases (EEA, UK and Switzerland)",
+    blocks: [
+      {
+        type: "p",
+        text: "If you visit from the EEA, UK or Switzerland, we rely on the following legal bases:",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Legitimate interests:** for running and securing the Site, understanding how it is used, and funding it through affiliate links and advertising, where your interests do not override ours.",
+          "**Consent:** where we ask for it, such as when you subscribe to the newsletter. You can withdraw consent at any time.",
+          "**Contract:** where we need your details to deliver something you asked for.",
+          "**Legal obligation:** where the law requires us to keep or disclose information.",
+        ],
+      },
     ],
   },
   {
     number: "05",
-    title: "Advertising Partners & Third-Party Services",
-    paragraphs: [
-      "We may work with third-party partners, analytics providers, and advertising services.",
-      "These third parties may use technologies such as:",
-    ],
-    bullets: [
-      "Cookies",
-      "Web beacons",
-      "Pixels",
-      "Other similar technologies",
-    ],
-    footerParagraphs: [
-      "to collect information about user activity and interactions.",
-      "We may also use third-party services such as:",
-    ],
-    extraBullets: [
-      "Google Analytics",
-      "Advertising networks",
-      "Affiliate services",
-      "Performance tracking tools",
-    ],
-    endingParagraphs: [
-      "These services may collect information directly from your browser or device under their own privacy policies.",
-      "We do not control the data practices of third-party services.",
+    title: "Cookies & Similar Technologies",
+    blocks: [
+      {
+        type: "p",
+        text: "We use cookies, web beacons, pixels and similar technologies. Some are needed for the Site to work. Others measure usage, show and measure advertising, or track affiliate referrals. You can control cookies in these ways:",
+      },
+      {
+        type: "ul",
+        items: [
+          "Block or delete cookies in your browser settings. Blocking some cookies may affect how parts of the Site work.",
+          "Send a Global Privacy Control (GPC) signal from your browser. Where our tools support it, we treat it as a request to opt out of sale and sharing.",
+          "Use the opt-out choices on our [Do Not Sell or Share My Personal Information](/do-not-sell-my-info) page, including the advertising opt-out tools listed there.",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Provider", "Purpose", "Cookies (examples)"],
+        rows: [
+          ["Google Analytics", "Measures traffic and usage", "_ga, _ga_ followed by an ID"],
+          [
+            "Microsoft Clarity",
+            "Behavioral metrics, heatmaps and session replay",
+            "_clck, _clsk, CLID (see Microsoft's Clarity cookie documentation for current names and durations)",
+          ],
+          [
+            "Affiliate platforms, such as Impact and PartnerStack",
+            "Track referrals and commissions",
+            "Set by each platform when you click an affiliate link",
+          ],
+          [
+            "Advertising networks",
+            "Show and measure display ads",
+            "Set by the ad networks that serve ads on the Site",
+          ],
+        ],
+      },
+      { type: "h4", text: "Microsoft Clarity" },
+      {
+        type: "p",
+        text: "We partner with Microsoft Clarity and Microsoft Advertising to capture how you use and interact with our Site through behavioral metrics, heatmaps and session replay, to improve and market our products and services. Site usage data is captured using first-party and third-party cookies and other tracking technologies to determine the popularity of content and online activity. We also use this information for site optimization, fraud and security purposes, and advertising. Clarity masks the content of form fields by default, and we configure it to mask other sensitive areas of the Site. For visitors from the EEA, UK and Switzerland, Microsoft does not set Clarity cookies unless a valid consent signal is passed to it. Microsoft acts as an independent controller for Clarity data. Learn more in the [Microsoft Privacy Statement](https://www.microsoft.com/privacy/privacystatement).",
+      },
+      {
+        type: "p",
+        text: "Clarity keeps session recordings for 30 days, and heatmap and click data for up to 9 months. Clarity cannot delete the data of one individual. If you ask us to delete your data, we will stop collecting it where possible and the stored data will expire on these schedules.",
+      },
+      { type: "h4", text: "Google Analytics" },
+      {
+        type: "p",
+        text: "We use Google Analytics to understand traffic and usage. Google processes this data under its own Privacy Policy, and keeps it for the retention period set in our Google Analytics account. You can opt out with the [Google Analytics opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).",
+      },
     ],
   },
   {
     number: "06",
-    title: "Log Files",
-    paragraphs: [
-      "Like many websites, AlloyPress may use log files.",
-      "These files may include:",
-    ],
-    bullets: [
-      "IP address",
-      "Browser type",
-      "Internet service provider (ISP)",
-      "Date and time stamps",
-      "Referring pages",
-      "Click data",
-    ],
-    footerParagraphs: [
-      "This information is used for:",
-    ],
-    extraBullets: [
-      "Analyzing trends",
-      "Administering the website",
-      "Tracking user activity",
-      "Improving website performance",
-    ],
-    endingParagraphs: [
-      "The data is generally not used to personally identify individuals.",
+    title: "Affiliate Links & Advertising",
+    blocks: [
+      {
+        type: "p",
+        text: "Some pages contain affiliate links through platforms such as Impact, PartnerStack and other affiliate programs. If you click one and buy something, we may earn a commission at no extra cost to you.",
+      },
+      {
+        type: "p",
+        text: "The Site also shows display advertising served by third-party ad networks. These partners may set their own cookies, web beacons and pixels, may use them to show ads based on your browsing, and handle that information under their own privacy policies. We do not control those practices. See our [Terms & Conditions](/terms-and-conditions) for how affiliate and paid relationships relate to our editorial content.",
+      },
     ],
   },
   {
     number: "07",
-    title: "Data Retention",
-    paragraphs: [
-      "We retain collected information only for as long as necessary for the purposes for which it was collected, including:",
-    ],
-    bullets: [
-      "Providing website functionality",
-      "Maintaining records",
-      "Complying with legal obligations",
-      "Resolving disputes",
-      "Enforcing applicable policies",
+    title: "Newsletter",
+    blocks: [
+      {
+        type: "p",
+        text: "If you subscribe, we use your email address to send you updates. We manage the newsletter ourselves and do not use an outside newsletter service. You can unsubscribe at any time by replying to any email or writing to [contact@alloypress.com](mailto:contact@alloypress.com). We keep your email until you unsubscribe, and then only as long as needed to honor your opt-out.",
+      },
     ],
   },
   {
     number: "08",
-    title: "GDPR Data Protection Rights",
-    paragraphs: [
-      "If you are located in the European Economic Area (EEA), you may have the following rights under applicable data protection laws:",
-    ],
-    bullets: [
-      "Right to access your data",
-      "Right to correct inaccurate information",
-      "Right to request deletion of your data",
-      "Right to restrict processing",
-      "Right to object to processing",
-      "Right to data portability",
-    ],
-    footerParagraphs: [
-      "To exercise any of these rights, please contact us.",
-      "We will respond to privacy-related requests as required by applicable law.",
+    title: "Feedback on the Tools Page",
+    blocks: [
+      {
+        type: "p",
+        text: "Feedback you submit is sent to us by email at [contact@alloypress.com](mailto:contact@alloypress.com) and used to improve our tools and content. We keep it for as long as it is useful for reference. Please do not include names, contact details or other personal information. If you ask us to delete your feedback, we will.",
+      },
     ],
   },
   {
     number: "09",
-    title: "CCPA & Privacy Rights",
-    paragraphs: [
-      "Depending on your location, you may have rights regarding:",
-    ],
-    bullets: [
-      "Access to collected data",
-      "Deletion requests",
-      "Opting out of certain data sharing activities",
-    ],
-    footerParagraphs: [
-      "To make a privacy-related request, please contact us directly.",
+    title: "Who We Share Information With",
+    blocks: [
+      {
+        type: "p",
+        text: "We do not sell your personal information for money. We share information with:",
+      },
+      {
+        type: "ul",
+        items: [
+          "Service providers that host the Site and provide analytics and session replay (including Google and Microsoft).",
+          "Affiliate platforms and advertising networks, as described above.",
+          "Authorities or advisers, where the law requires it or to protect our rights.",
+          "A buyer or successor, if the business is sold or reorganized.",
+        ],
+      },
+      {
+        type: "p",
+        text: 'Some advertising, analytics and affiliate technologies may count as "selling" or "sharing" personal information under certain US state laws. You can opt out on our [Do Not Sell or Share My Personal Information](/do-not-sell-my-info) page.',
+      },
     ],
   },
   {
     number: "10",
-    title: "Children's Privacy",
-    paragraphs: [
-      "AlloyPress does not knowingly collect personally identifiable information from children without appropriate consent.",
-      "If you believe a child has provided personal information without appropriate permission, please contact us so we can take appropriate action.",
+    title: "International Transfers",
+    blocks: [
+      {
+        type: "p",
+        text: "We are based in India, and our service providers (including Google and Microsoft) process data in other countries, including the United States and the EU. By using the Site you understand your information may be transferred to and stored in countries whose data protection laws differ from yours. Where required, our providers rely on safeguards such as standard contractual clauses or equivalent frameworks.",
+      },
     ],
   },
   {
     number: "11",
-    title: "Third-Party Links",
-    paragraphs: [
-      "Our website may contain links to external websites, tools, or services.",
-      "We are not responsible for:",
-    ],
-    bullets: [
-      "The content of third-party websites",
-      "Their privacy practices",
-      "Their policies or operations",
-    ],
-    footerParagraphs: [
-      "We encourage users to review the privacy policies of any third-party websites they visit.",
+    title: "How Long We Keep Information",
+    blocks: [
+      {
+        type: "ul",
+        items: [
+          "**Session recordings (Clarity):** 30 days. Heatmap and click data: up to 9 months.",
+          "**Google Analytics data:** for the retention period set in our Google Analytics account.",
+          "**Newsletter email addresses:** until you unsubscribe.",
+          "**Messages, inquiries and feedback:** for as long as they are useful for reference, or until you ask us to delete them.",
+          "**Technical logs:** our hosting provider may keep standard server logs under its own policies. We do not run our own tracking of personal data beyond the tools described here.",
+        ],
+      },
+      {
+        type: "p",
+        text: "We may keep information longer where needed for legal obligations, dispute resolution or enforcement.",
+      },
     ],
   },
   {
     number: "12",
-    title: "Data Security",
-    paragraphs: [
-      "We implement reasonable technical and organizational measures to protect your information.",
-      "However, no method of transmission over the Internet or electronic storage is completely secure, and we cannot guarantee absolute security.",
+    title: "Your Rights",
+    blocks: [
+      { type: "h4", text: "All visitors" },
+      {
+        type: "p",
+        text: "You can ask us to tell you what personal information we hold about you, correct it, or delete it, and you can unsubscribe from emails at any time.",
+      },
+      { type: "h4", text: "India (Digital Personal Data Protection Act, 2023)" },
+      {
+        type: "p",
+        text: "You can request access to a summary of your personal data, correction, completion, updating and erasure, withdraw consent, nominate another person to exercise your rights if you die or become incapacitated, and use our grievance process below.",
+      },
+      { type: "h4", text: "EEA, UK and Switzerland (GDPR)" },
+      {
+        type: "p",
+        text: "You have the right to access, correct, delete, restrict or object to processing of your data, to data portability, and to withdraw consent at any time. You may also complain to your local data protection authority.",
+      },
+      { type: "h4", text: "California and other US states" },
+      {
+        type: "p",
+        text: "Depending on where you live, you may have the right to know what personal information we collect, use and share, to delete or correct it, to opt out of its sale or sharing, and to not be treated differently for using these rights.",
+      },
+      {
+        type: "p",
+        text: "Categories we collect: identifiers (such as IP address and email), internet activity (pages viewed, clicks), device information, approximate location, and the content of messages and feedback. We collect these from you and from your device, for the purposes listed above, and disclose them to the providers listed above. We do not knowingly sell or share personal information of people under 18.",
+      },
+      {
+        type: "p",
+        text: "To exercise your rights, email [contact@alloypress.com](mailto:contact@alloypress.com) or use the [Do Not Sell or Share](/do-not-sell-my-info) page. We may need to verify your identity, and you may use an authorized agent. We aim to reply within 45 days.",
+      },
     ],
   },
   {
     number: "13",
-    title: "Changes to This Privacy Policy",
-    paragraphs: [
-      "We may update this Privacy Policy from time to time.",
-      "Any changes will be posted on this page with an updated effective date.",
-      "Continued use of the website after changes are posted indicates acceptance of the updated policy.",
+    title: "Grievance Officer",
+    blocks: [
+      {
+        type: "p",
+        text: "For questions or complaints about how we handle your personal information, contact our Grievance Officer:",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Name:** Zainab, Co-founder, AlloyPress",
+          "**Email:** [contact@alloypress.com](mailto:contact@alloypress.com)",
+        ],
+      },
+      {
+        type: "p",
+        text: "We will respond as soon as reasonably possible.",
+      },
     ],
   },
   {
     number: "14",
+    title: "Children's Privacy",
+    blocks: [
+      {
+        type: "p",
+        text: "The Site is not directed to anyone under 18. We do not knowingly collect personal information from children. If you believe a child has given us personal information, contact us and we will delete it.",
+      },
+    ],
+  },
+  {
+    number: "15",
+    title: "Security",
+    blocks: [
+      {
+        type: "p",
+        text: "We use reasonable measures to protect personal information. No method of transmission or storage is completely secure. If a breach affects your data, we will notify you and the authorities as the law requires.",
+      },
+    ],
+  },
+  {
+    number: "16",
+    title: "Links to Other Sites",
+    blocks: [
+      {
+        type: "p",
+        text: "The Site links to other websites. We are not responsible for their content or privacy practices, and we encourage you to read their policies.",
+      },
+    ],
+  },
+  {
+    number: "17",
+    title: "Changes to This Policy",
+    blocks: [
+      {
+        type: "p",
+        text: 'We may update this policy. We will post the new version here with a new "Last updated" date. For material changes, we will give a clearer notice, such as a message on the Site or an email to subscribers.',
+      },
+    ],
+  },
+  {
+    number: "18",
     title: "Contact Us",
-    paragraphs: [
-      "If you have any questions about this Privacy Policy or your data, you may contact us.",
+    blocks: [
+      {
+        type: "p",
+        text: "AlloyPress, Tamil Nadu, India",
+      },
+      { type: "contact" },
     ],
   },
 ];
@@ -255,6 +370,96 @@ const breadcrumbSchema = {
   ],
 };
 
+/**
+ * Tiny inline renderer: supports [label](href) links and **bold**.
+ */
+function renderInline(text: string): ReactNode[] {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
+
+  return parts.map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const [, label, href] = link;
+      const external = /^https?:\/\//.test(href);
+      return (
+        <a
+          key={index}
+          href={href}
+          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          {label}
+        </a>
+      );
+    }
+
+    const bold = part.match(/^\*\*([^*]+)\*\*$/);
+    if (bold) {
+      return <strong key={index}>{bold[1]}</strong>;
+    }
+
+    return part;
+  });
+}
+
+function renderBlock(block: Block, index: number) {
+  switch (block.type) {
+    case "p":
+      return <p key={index}>{renderInline(block.text)}</p>;
+
+    case "h4":
+      return <h4 key={index}>{block.text}</h4>;
+
+    case "ul":
+      return (
+        <ul key={index}>
+          {block.items.map((item) => (
+            <li key={item}>
+              <span>•</span>
+              {renderInline(item)}
+            </li>
+          ))}
+        </ul>
+      );
+
+    case "table":
+      return (
+        <div className="privacy-table-wrap" key={index}>
+          <table>
+            <thead>
+              <tr>
+                {block.headers.map((header) => (
+                  <th key={header}>{header}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell) => (
+                    <td key={cell}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+
+    case "contact":
+      return (
+        <div className="contact-block" key={index}>
+          <a href="mailto:contact@alloypress.com">contact@alloypress.com ↗</a>
+          <a href="https://alloypress.com" target="_blank" rel="noreferrer">
+            https://alloypress.com ↗
+          </a>
+        </div>
+      );
+
+    default:
+      return null;
+  }
+}
+
 export default function PrivacyPolicyPage() {
   return (
     <>
@@ -266,166 +471,124 @@ export default function PrivacyPolicyPage() {
         }}
       />
       <main className="privacy-page">
-      <style dangerouslySetInnerHTML={{ __html: styles }} />
+        <style dangerouslySetInnerHTML={{ __html: styles }} />
 
-      <section className="privacy-hero">
-        <div className="privacy-hero-grid" aria-hidden="true" />
-        <div className="privacy-hero-glow" aria-hidden="true" />
+        <section className="privacy-hero">
+          <div className="privacy-hero-grid" aria-hidden="true" />
+          <div className="privacy-hero-glow" aria-hidden="true" />
 
-        <div className="privacy-container privacy-hero-inner">
-          <div className="privacy-kicker">
-            <span />
-            LEGAL · ALLOYPRESS
+          <div className="privacy-container privacy-hero-inner">
+            <div className="privacy-kicker">
+              <span />
+              LEGAL · ALLOYPRESS
+            </div>
+
+            <h1>
+              Our Privacy
+              <br />
+              <em>Policy.</em>
+            </h1>
+
+            <p>
+              A clear explanation of what information we collect, why we use it,
+              and the choices available to you.
+            </p>
+
+            <div className="privacy-hero-meta">
+              <span>DOCUMENT · PRIVACY-01</span>
+              <span>LAST UPDATED · {LAST_UPDATED.toUpperCase()}</span>
+            </div>
           </div>
+        </section>
 
-          <h1>
-            Our Privacy
-            <br />
-            <em>Policy.</em>
-          </h1>
+        <section className="privacy-content">
+          <div className="privacy-container">
+            <div className="privacy-layout">
+              <aside
+                className="privacy-sidebar"
+                aria-label="Privacy navigation"
+              >
+                <div className="sidebar-label">LEGAL DOCUMENTS</div>
 
-          <p>
-            A clear explanation of what information we collect, why we use it,
-            and the choices available to you.
-          </p>
-
-          <div className="privacy-hero-meta">
-            <span>DOCUMENT · PRIVACY-01</span>
-            <span>LAST UPDATED · MAY 14, 2026</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="privacy-content">
-        <div className="privacy-container">
-          <div className="privacy-layout">
-            <aside className="privacy-sidebar" aria-label="Privacy navigation">
-              <div className="sidebar-label">LEGAL DOCUMENTS</div>
-
-              <a className="active" href="#privacy">
-                <span>01</span>
-                Privacy Policy
-              </a>
-
-              <a href="/terms-and-conditions">
-                <span>02</span>
-                Terms &amp; Conditions
-              </a>
-
-              <a href="/do-not-sell-my-info">
-                <span>03</span>
-                Do Not Sell My Info
-              </a>
-
-              <div className="sidebar-note">
-                <span className="note-dot" />
-                Have questions?
-                <a href="mailto:contact@alloypress.com">
-                  Contact AlloyPress ↗
+                <a className="active" href="#privacy">
+                  <span>01</span>
+                  Privacy Policy
                 </a>
-              </div>
-            </aside>
 
-            <article id="privacy" className="privacy-document">
-              <header className="document-intro">
-                <div>
-                  <span className="document-label">PRIVACY POLICY</span>
-                  <h2>
-                    Your privacy matters. Here is how AlloyPress handles
-                    information.
-                  </h2>
+                <a href="/terms-and-conditions">
+                  <span>02</span>
+                  Terms &amp; Conditions
+                </a>
+
+                <a href="/do-not-sell-my-info">
+                  <span>03</span>
+                  Do Not Sell My Info
+                </a>
+
+                <div className="sidebar-note">
+                  <span className="note-dot" />
+                  Have questions?
+                  <a href="mailto:contact@alloypress.com">
+                    Contact AlloyPress ↗
+                  </a>
                 </div>
-                <span className="document-date">MAY 14 · 2026</span>
-              </header>
+              </aside>
 
-              <div className="document-notice">
-                <strong>Last Updated: May 14, 2026</strong>
-                <p>
-                  At AlloyPress, we respect your privacy and are committed to
-                  protecting your personal information.
-                </p>
-              </div>
+              <article id="privacy" className="privacy-document">
+                <header className="document-intro">
+                  <div>
+                    <span className="document-label">PRIVACY POLICY</span>
+                    <h2>
+                      Your privacy matters. Here is how AlloyPress handles
+                      information.
+                    </h2>
+                  </div>
+                  <span className="document-date">{LAST_UPDATED_SHORT}</span>
+                </header>
 
-              <div className="document-body">
-                {privacySections.map((section) => (
-                  <section className="privacy-section" key={section.number}>
-                    <div className="privacy-index">{section.number}</div>
+                <div className="document-notice">
+                  <strong>Last Updated: {LAST_UPDATED}</strong>
+                  <p>
+                    This Privacy Policy explains how AlloyPress (&ldquo;AlloyPress&rdquo;,
+                    &ldquo;we&rdquo;, &ldquo;us&rdquo;), a website and brand operated from India and
+                    supported by NV Digital, a GST-registered business,
+                    collects, uses, shares and protects personal information
+                    when you visit alloypress.com (the &ldquo;Site&rdquo;), contact us,
+                    subscribe to our newsletter, use our tools or send us
+                    feedback. We are based in Tamil Nadu, India, and the Site is
+                    available worldwide. By using the Site you acknowledge this
+                    policy.
+                  </p>
+                </div>
 
-                    <div className="privacy-copy">
-                      <h3>{section.title}</h3>
+                <div className="document-body">
+                  {privacySections.map((section) => (
+                    <section className="privacy-section" key={section.number}>
+                      <div className="privacy-index">{section.number}</div>
 
-                      {section.paragraphs.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-
-                      {section.bullets && (
-                        <ul>
-                          {section.bullets.map((bullet) => (
-                            <li key={bullet}>
-                              <span>•</span>
-                              {bullet}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {"footerParagraphs" in section &&
-                        section.footerParagraphs?.map((paragraph) => (
-                          <p key={paragraph} className="secondary-paragraph">
-                            {paragraph}
-                          </p>
-                        ))}
-
-                      {"extraBullets" in section &&
-                        section.extraBullets && (
-                          <ul>
-                            {section.extraBullets.map((bullet) => (
-                              <li key={bullet}>
-                                <span>•</span>
-                                {bullet}
-                              </li>
-                            ))}
-                          </ul>
+                      <div className="privacy-copy">
+                        <h3>{section.title}</h3>
+                        {section.blocks.map((block, index) =>
+                          renderBlock(block, index)
                         )}
+                      </div>
+                    </section>
+                  ))}
+                </div>
 
-                      {"endingParagraphs" in section &&
-                        section.endingParagraphs?.map((paragraph) => (
-                          <p key={paragraph} className="secondary-paragraph">
-                            {paragraph}
-                          </p>
-                        ))}
-
-                      {section.number === "14" && (
-                        <div className="contact-block">
-                          <a href="mailto:contact@alloypress.com">
-                            contact@alloypress.com ↗
-                          </a>
-                          <a
-                            href="https://alloypress.com"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            https://alloypress.com ↗
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </section>
-                ))}
-              </div>
-
-              <footer className="document-footer">
-                <span>END OF DOCUMENT</span>
-                <span>ALLOYPRESS · PRIVACY-01</span>
-              </footer>
-            </article>
+                <footer className="document-footer">
+                  <span>END OF DOCUMENT</span>
+                  <span>ALLOYPRESS · PRIVACY-01</span>
+                </footer>
+              </article>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
     </>
   );
 }
+
 const styles = `
 .privacy-page{
   background:var(--background);
@@ -553,7 +716,7 @@ const styles = `
 
 .privacy-sidebar>a{
   display:grid;
-  grid-template-columns:27px 1fr;
+  grid-template-columns:30px 1fr;
   gap:8px;
   align-items:center;
   padding:9px 0;
@@ -565,7 +728,7 @@ const styles = `
 
 .privacy-sidebar>a span{
   color:var(--text-muted);
-  font:700 9px/1 var(--font-mono);
+  font:700 11px/1 var(--font-mono);
 }
 
 .privacy-sidebar>a:hover,
@@ -687,6 +850,17 @@ const styles = `
   letter-spacing:-.025em;
 }
 
+.privacy-copy h4{
+  margin:22px 0 8px;
+  color:var(--text-primary);
+  font:700 17px/1.4 var(--font-ui);
+  letter-spacing:-.01em;
+}
+
+.privacy-copy h3 + h4{
+  margin-top:4px;
+}
+
 .privacy-copy p{
   max-width:820px;
   margin:0 0 12px;
@@ -694,36 +868,90 @@ const styles = `
   font:400 var(--text-md)/1.82 var(--font-body);
 }
 
-.privacy-copy p:last-of-type{
-  margin-bottom:0;
-}
-
-.privacy-copy .secondary-paragraph{
-  margin-top:15px;
-}
-
 .privacy-copy ul{
   display:grid;
-  gap:7px;
+  gap:9px;
   max-width:820px;
-  margin:14px 0 0;
+  margin:12px 0 16px;
   padding:0;
   list-style:none;
 }
 
 .privacy-copy li{
   position:relative;
-  padding-left:22px;
+  padding-left:24px;
   color:var(--text-secondary);
-  font:600 12px/1.65 var(--font-ui);
+  font:400 var(--text-md)/1.75 var(--font-body);
 }
 
 .privacy-copy li>span{
   position:absolute;
   left:0;
-  top:1px;
+  top:0;
   color:var(--brand);
-  font:700 14px/1 var(--font-mono);
+  font:700 18px/1.5 var(--font-mono);
+}
+
+.privacy-copy strong{
+  color:var(--text-primary);
+  font-weight:700;
+}
+
+.privacy-copy p a,
+.privacy-copy li a{
+  color:var(--brand);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+.privacy-copy p a:hover,
+.privacy-copy li a:hover{
+  text-decoration:none;
+}
+
+.privacy-copy>*:last-child{
+  margin-bottom:0;
+}
+
+.privacy-table-wrap{
+  max-width:820px;
+  margin:16px 0 18px;
+  overflow-x:auto;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+}
+
+.privacy-table-wrap table{
+  width:100%;
+  min-width:560px;
+  border-collapse:collapse;
+}
+
+.privacy-table-wrap th,
+.privacy-table-wrap td{
+  padding:12px 14px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  vertical-align:top;
+  font:400 15px/1.65 var(--font-body);
+  color:var(--text-secondary);
+}
+
+.privacy-table-wrap th{
+  background:var(--brand-subtle);
+  color:var(--text-primary);
+  font:700 12px/1.3 var(--font-mono);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.privacy-table-wrap td:first-child{
+  color:var(--text-primary);
+  font-weight:700;
+}
+
+.privacy-table-wrap tbody tr:last-child td{
+  border-bottom:0;
 }
 
 .contact-block{
@@ -739,7 +967,7 @@ const styles = `
 .contact-block a{
   color:var(--brand);
   text-decoration:none;
-  font:700 12px/1.55 var(--font-mono);
+  font:700 14px/1.6 var(--font-mono);
 }
 
 .contact-block a:hover{
@@ -761,12 +989,6 @@ const styles = `
 html[data-theme="dark"] .privacy-page,
 html.dark .privacy-page,
 body.dark .privacy-page{
-  var(--background-base):var(--background-base);
-  var(--card):var(--card);
-  var(--text-primary):#f2f7f4;
-  var(--text-secondary):#aebbb6;
-  var(--text-muted):#899791;
-  var(--border):var(--border-soft);
   background:var(--background-base);
   color:var(--text-primary);
 }
@@ -851,7 +1073,13 @@ body.dark .privacy-section{
 
 html[data-theme="dark"] .privacy-copy h3,
 html.dark .privacy-copy h3,
-body.dark .privacy-copy h3{
+body.dark .privacy-copy h3,
+html[data-theme="dark"] .privacy-copy h4,
+html.dark .privacy-copy h4,
+body.dark .privacy-copy h4,
+html[data-theme="dark"] .privacy-copy strong,
+html.dark .privacy-copy strong,
+body.dark .privacy-copy strong{
   color:#f2f7f4;
 }
 
@@ -865,6 +1093,37 @@ html[data-theme="dark"] .privacy-copy li,
 html.dark .privacy-copy li,
 body.dark .privacy-copy li{
   color:#b4c0bb;
+}
+
+html[data-theme="dark"] .privacy-table-wrap,
+html.dark .privacy-table-wrap,
+body.dark .privacy-table-wrap,
+html[data-theme="dark"] .privacy-table-wrap th,
+html.dark .privacy-table-wrap th,
+body.dark .privacy-table-wrap th,
+html[data-theme="dark"] .privacy-table-wrap td,
+html.dark .privacy-table-wrap td,
+body.dark .privacy-table-wrap td{
+  border-color:var(--border);
+}
+
+html[data-theme="dark"] .privacy-table-wrap th,
+html.dark .privacy-table-wrap th,
+body.dark .privacy-table-wrap th{
+  background:var(--brand-soft);
+  color:#f2f7f4;
+}
+
+html[data-theme="dark"] .privacy-table-wrap td,
+html.dark .privacy-table-wrap td,
+body.dark .privacy-table-wrap td{
+  color:#b4c0bb;
+}
+
+html[data-theme="dark"] .privacy-table-wrap td:first-child,
+html.dark .privacy-table-wrap td:first-child,
+body.dark .privacy-table-wrap td:first-child{
+  color:#f2f7f4;
 }
 
 html[data-theme="dark"] .document-footer,
@@ -987,27 +1246,44 @@ body.dark .contact-block{
   }
 
   .privacy-index{
-    font-size:9px;
+    font-size:11px;
   }
 
   .privacy-copy h3{
     margin-bottom:11px;
-    font-size:18px;
+    font-size:19px;
+  }
+
+  .privacy-copy h4{
+    font-size:16px;
   }
 
   .privacy-copy p{
-    font-size:14px;
-    line-height:1.78;
+    font-size:15px;
+    line-height:1.75;
   }
 
   .privacy-copy li{
+    padding-left:20px;
+    font-size:15px;
+    line-height:1.7;
+  }
+
+  .privacy-table-wrap th{
     font-size:11px;
-    line-height:1.6;
+  }
+
+  .privacy-table-wrap td{
+    font-size:14px;
+  }
+
+  .contact-block a{
+    font-size:13px;
   }
 
   .document-footer{
     padding:14px 19px;
-    font-size:7px;
+    font-size:10px;
   }
 }
 
