@@ -4,7 +4,7 @@
   "short_name": "Text Cleaner",
   "description": "Clean Markdown, hidden characters, extra breaks and dashes from AI text.",
   "start_url": "/tools/ai-text-cleaner?source=pwa",
-  "scope": "/tools/ai-text-cleaner",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",

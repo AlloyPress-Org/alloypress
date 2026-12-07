@@ -4,7 +4,7 @@
   "short_name": "Markdown to PDF",
   "description": "Convert Markdown, README files, AI notes and resumes into a clean PDF.",
   "start_url": "/tools/markdown-to-pdf?source=pwa",
-  "scope": "/tools/markdown-to-pdf",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",

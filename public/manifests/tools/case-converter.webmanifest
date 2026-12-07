@@ -4,7 +4,7 @@
   "short_name": "Case Converter",
   "description": "Title (AP, APA, Chicago), camelCase, snake_case and more.",
   "start_url": "/tools/case-converter?source=pwa",
-  "scope": "/tools/case-converter",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",

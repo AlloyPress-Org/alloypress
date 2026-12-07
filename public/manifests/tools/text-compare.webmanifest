@@ -4,7 +4,7 @@
   "short_name": "Text Compare",
   "description": "See every added, removed and changed word between two texts.",
   "start_url": "/tools/text-compare?source=pwa",
-  "scope": "/tools/text-compare",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",

@@ -4,7 +4,7 @@
   "short_name": "Word Counter",
   "description": "Words, characters, sentences, reading time and AI tokens.",
   "start_url": "/tools/word-counter?source=pwa",
-  "scope": "/tools/word-counter",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",

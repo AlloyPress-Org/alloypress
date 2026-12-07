@@ -17,7 +17,7 @@ for (const m of src.matchAll(re)) {
     short_name: name.length > 12 ? name.replace(/^AI /, "") : name, // label under the home-screen icon
     description,
     start_url: `/tools/${slug}?source=pwa`,
-    scope: `/tools/${slug}`,
+    scope: "/tools",
     display: "standalone",
     background_color: "#080d0a",
     theme_color: "#080d0a",

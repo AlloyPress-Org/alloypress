@@ -4,7 +4,7 @@
   "short_name": "Markdown Viewer",
   "description": "Preview .md files and Markdown text with tables, code, diagrams and math.",
   "start_url": "/tools/markdown-viewer?source=pwa",
-  "scope": "/tools/markdown-viewer",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",

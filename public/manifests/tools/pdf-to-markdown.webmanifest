@@ -4,7 +4,7 @@
   "short_name": "PDF to Markdown",
   "description": "Convert PDF text, headings, lists and tables to Markdown for ChatGPT and Claude.",
   "start_url": "/tools/pdf-to-markdown?source=pwa",
-  "scope": "/tools/pdf-to-markdown",
+  "scope": "/tools",
   "display": "standalone",
   "background_color": "#080d0a",
   "theme_color": "#080d0a",
