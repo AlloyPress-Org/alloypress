@@ -55,8 +55,7 @@ const companyLinks: FooterLink[] = [
   { label: "Editorial Policy", href: "/editorial-policy" },
   {
     label: "Careers",
-    href: "https://nvdigital.in/careers/",
-    external: true,
+    href: "/careers"
   },
   { label: "Contact Us", href: "/contact-us" },
 ];
