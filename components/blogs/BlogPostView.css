@@ -6930,3 +6930,22 @@ body.ap-lightbox-open [id*="webpushr"] {
     max-width: 200px;   /* banner width on tablet */
   }
 }
+
+
+/* Zoomable article images: magnifier cursor */
+.single-post .post-image-frame[data-zoom-src] img,
+.single-post .post-html-content img {
+  cursor: zoom-in;
+}
+
+/* Link / button kulla irukkura images: pointer thaan */
+.single-post .post-html-content a img,
+.single-post .post-html-content button img {
+  cursor: pointer;
+}
+
+/* Lightbox open: click panna close aagum */
+.ap-lightbox .yarl__slide,
+.ap-lightbox .yarl__slide_image {
+  cursor: zoom-out;
+}

@@ -35,8 +35,8 @@ export default function ArticleLightbox({
       close={onClose}
       index={index}
       slides={slides}
-      plugins={single ? [Zoom, Captions] : [Zoom, Counter, Captions]}
-      zoom={{ maxZoomPixelRatio: 3, scrollToZoom: true }}
+      plugins={single ? [Captions] : [Counter, Captions]}
+      on={{ click: () => onClose() }}
       carousel={{ finite: single, padding: "56px" }}
       captions={{ descriptionTextAlign: "center" }}
       controller={{ closeOnBackdropClick: true }}
