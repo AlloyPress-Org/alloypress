@@ -75,8 +75,9 @@ export interface Config {
     pages: Page;
     'not-found-logs': NotFoundLog;
     'homepage-settings': HomepageSetting;
-    'image-slots': ImageSlot;
+    'partner-picks': PartnerPick;
     subscribers: Subscriber;
+    'post-feedback': PostFeedback;
     'audit-logs': AuditLog;
     redirects: Redirect;
     'payload-kv': PayloadKv;
@@ -94,8 +95,9 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     'not-found-logs': NotFoundLogsSelect<false> | NotFoundLogsSelect<true>;
     'homepage-settings': HomepageSettingsSelect<false> | HomepageSettingsSelect<true>;
-    'image-slots': ImageSlotsSelect<false> | ImageSlotsSelect<true>;
+    'partner-picks': PartnerPicksSelect<false> | PartnerPicksSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'post-feedback': PostFeedbackSelect<false> | PostFeedbackSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -426,6 +428,17 @@ export interface Post {
   sendPush?: boolean | null;
   pushAudience?: ('all' | 'test') | null;
   lastPushAt?: string | null;
+  readAloud?: {
+    /**
+     * Filled by the button. Clear it to remove the read aloud option from this post.
+     */
+    audio?: (number | null) | Media;
+    voice?: string | null;
+    chars?: number | null;
+    generatedAt?: string | null;
+    textHash?: string | null;
+    stale?: boolean | null;
+  };
   legacy?: {
     wordpressId?: number | null;
     /**
@@ -524,31 +537,42 @@ export interface HomepageSetting {
   createdAt: string;
 }
 /**
- * Own posters shown on all blog posts (below TOC on desktop, above the badge on mobile). One enabled slot = static poster, several enabled slots = scrolling carousel (oldest first).
+ * Partner / affiliate text cards shown on every article. Only active partners are shown.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "image-slots".
+ * via the `definition` "partner-picks".
  */
-export interface ImageSlot {
+export interface PartnerPick {
   id: number;
   /**
-   * Image name. Also used as alt text.
+   * Tool name. Maximum 20 characters.
    */
-  name: string;
+  heading: string;
   /**
-   * Untick to hide without deleting. All enabled slots scroll as a carousel.
+   * What the reader gets. Maximum 50 characters (2 lines on the card).
    */
-  enabled?: boolean | null;
-  image: number | Media;
+  body: string;
   /**
-   * Optional. Click opens this URL in a new tab.
+   * Square PNG, SVG or WebP, at least 96×96px. Shown at 32×32. No logo: the first letter of the heading is shown.
    */
-  linkUrl?: string | null;
-  followMode?: ('nofollow' | 'dofollow') | null;
+  logo?: (number | null) | Media;
   /**
-   * Adds rel="sponsored" to the link (use for paid / partner posters).
+   * Your affiliate link. https only. Opens in a new tab.
    */
-  sponsored?: boolean | null;
+  url: string;
+  /**
+   * Use Sponsored for anything that pays you.
+   */
+  linkType: 'sponsored' | 'nofollow';
+  rel?: string | null;
+  /**
+   * Untick to hide without deleting.
+   */
+  active?: boolean | null;
+  /**
+   * Lower number = shown first.
+   */
+  order: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -584,6 +608,28 @@ export interface Subscriber {
    * Used for the unsubscribe / preferences link in emails.
    */
   unsubscribeToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Helpful / Not really votes (and optional comments) from article pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-feedback".
+ */
+export interface PostFeedback {
+  id: number;
+  post?: (number | null) | Post;
+  slug: string;
+  vote: 'yes' | 'no';
+  /**
+   * Optional "What was missing?" note (Not really only).
+   */
+  comment?: string | null;
+  /**
+   * Anonymous browser id. Not personal data.
+   */
+  visitorId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -699,12 +745,16 @@ export interface PayloadLockedDocument {
         value: number | HomepageSetting;
       } | null)
     | ({
-        relationTo: 'image-slots';
-        value: number | ImageSlot;
+        relationTo: 'partner-picks';
+        value: number | PartnerPick;
       } | null)
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'post-feedback';
+        value: number | PostFeedback;
       } | null)
     | ({
         relationTo: 'audit-logs';
@@ -927,6 +977,16 @@ export interface PostsSelect<T extends boolean = true> {
   sendPush?: T;
   pushAudience?: T;
   lastPushAt?: T;
+  readAloud?:
+    | T
+    | {
+        audio?: T;
+        voice?: T;
+        chars?: T;
+        generatedAt?: T;
+        textHash?: T;
+        stale?: T;
+      };
   legacy?:
     | T
     | {
@@ -992,15 +1052,17 @@ export interface HomepageSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "image-slots_select".
+ * via the `definition` "partner-picks_select".
  */
-export interface ImageSlotsSelect<T extends boolean = true> {
-  name?: T;
-  enabled?: T;
-  image?: T;
-  linkUrl?: T;
-  followMode?: T;
-  sponsored?: T;
+export interface PartnerPicksSelect<T extends boolean = true> {
+  heading?: T;
+  body?: T;
+  logo?: T;
+  url?: T;
+  linkType?: T;
+  rel?: T;
+  active?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1018,6 +1080,19 @@ export interface SubscribersSelect<T extends boolean = true> {
   subscribedAt?: T;
   unsubscribedAt?: T;
   unsubscribeToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-feedback_select".
+ */
+export interface PostFeedbackSelect<T extends boolean = true> {
+  post?: T;
+  slug?: T;
+  vote?: T;
+  comment?: T;
+  visitorId?: T;
   updatedAt?: T;
   createdAt?: T;
 }

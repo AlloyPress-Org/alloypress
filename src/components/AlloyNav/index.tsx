@@ -21,6 +21,7 @@ import {
   Mail,
   History,
   Megaphone,
+  MessageSquare,
 } from 'lucide-react'
 
 type UserRole = 'admin' | 'editor'
@@ -75,11 +76,11 @@ const advancedItems: NavItem[] = [
     icon: Settings,
   },
   {
-    label: 'Image Slots',
-    href: '/admin/collections/image-slots',
+    label: 'Partner Picks',
+    href: '/admin/collections/partner-picks',
     icon: ImageIcon,
   },
-   {
+  {
     label: 'Fallback Ads',
     href: '/admin/globals/fallback-ads',
     icon: Megaphone,
@@ -93,6 +94,11 @@ const advancedItems: NavItem[] = [
     label: 'Subscribers',
     href: '/admin/collections/subscribers',
     icon: Mail,
+  },
+  {
+    label: 'Post Feedback',
+    href: '/admin/collections/post-feedback',
+    icon: MessageSquare,
   },
   {
     label: 'Redirects',

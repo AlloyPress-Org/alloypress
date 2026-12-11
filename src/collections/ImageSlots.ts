@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
 import { internalOrUser } from '@/access/internalKey'
-import { imageSlotAfterChange, imageSlotAfterDelete } from '@/hooks/revalidateWeb'
 
 const isAdmin = ({ req }: { req: { user?: { role?: string } | null } }) =>
   req.user?.role === 'admin'
@@ -24,12 +23,6 @@ export const ImageSlots: CollectionConfig = {
     description:
       'Own posters shown on all blog posts (below TOC on desktop, above the badge on mobile). One enabled slot = static poster, several enabled slots = scrolling carousel (oldest first).',
   },
-
-  hooks: {
-    afterChange: [imageSlotAfterChange],
-    afterDelete: [imageSlotAfterDelete],
-  },
-
   access: {
     read: internalOrUser,
     create: isAdmin,

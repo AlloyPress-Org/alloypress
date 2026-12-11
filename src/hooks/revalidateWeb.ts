@@ -186,12 +186,12 @@ export const mediaAfterDelete: CollectionAfterDeleteHook = async ({ doc, req }) 
   await sendWebRevalidation({ scope: 'media', mediaId: String(doc.id) }, req.payload.logger, `deleted media ${doc.id}`)
 }
 
-/* Image slots (own ads) */
-export const imageSlotAfterChange: CollectionAfterChangeHook = async ({ req }) => {
-  await sendWebRevalidation({ scope: 'image-slots' }, req.payload.logger, 'image slots')
+/* Partner picks (affiliate text cards; replaced Image Slots) */
+export const partnerPickAfterChange: CollectionAfterChangeHook = async ({ req }) => {
+  await sendWebRevalidation({ scope: 'partner-picks' }, req.payload.logger, 'partner picks')
 }
-export const imageSlotAfterDelete: CollectionAfterDeleteHook = async ({ req }) => {
-  await sendWebRevalidation({ scope: 'image-slots' }, req.payload.logger, 'deleted image slot')
+export const partnerPickAfterDelete: CollectionAfterDeleteHook = async ({ req }) => {
+  await sendWebRevalidation({ scope: 'partner-picks' }, req.payload.logger, 'deleted partner pick')
 }
 
 /* Fallback ads (house ads for the sidebar ad slot) */

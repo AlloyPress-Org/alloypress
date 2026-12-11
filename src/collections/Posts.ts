@@ -23,6 +23,7 @@ import { textStateConfig } from '@/fields/textStateConfig'
 import { PasteImagesFeature } from '@/features/pasteImages/feature.server'
 import { fixUploadIds } from '@/hooks/fixUploadIds'
 import { sendWebPush } from '@/hooks/sendWebPush'
+import { buildReadAloudText, hashReadAloudText, readAloudEndpoint } from '@/endpoints/readAloud'
 
 const isEditorOrAdmin: Access = ({ req }) => {
   const role = req.user?.role
@@ -1158,7 +1159,7 @@ const contentField: Field = {
                     required: true,
                     label: 'Question',
                   },
-                                   {
+                  {
                     name: 'answer',
                     type: 'textarea',
                     label: 'Answer (old plain text)',
@@ -1309,7 +1310,19 @@ export const Posts: CollectionConfig = {
 
   hooks: {
     beforeChange: [
-      async ({ data, req }) => {
+      async ({ data, originalDoc, req }) => {
+        // Read aloud: mark audio as out of date when the text no longer matches it
+        const readAloud = { ...(originalDoc?.readAloud ?? {}), ...(data.readAloud ?? {}) }
+        if (readAloud.audio && readAloud.textHash) {
+          const text = buildReadAloudText(
+            data.title ?? originalDoc?.title,
+            data.content ?? originalDoc?.content,
+          )
+          data.readAloud = { ...readAloud, stale: hashReadAloudText(text) !== readAloud.textHash }
+        } else if (data.readAloud) {
+          data.readAloud = { ...readAloud, stale: false }
+        }
+
         if (data._status === 'published') {
           if (!data.publishedAt) data.publishedAt = new Date().toISOString()
           data.workflowStatus = 'published'
@@ -1382,6 +1395,7 @@ export const Posts: CollectionConfig = {
   },
 
   endpoints: [
+    readAloudEndpoint,
     {
       path: '/search',
       method: 'get',
@@ -1907,7 +1921,63 @@ export const Posts: CollectionConfig = {
         },
       ],
     },
-
+    // =====================================================================
+    // READ ALOUD: audio version of the post (Google Text-to-Speech)
+    // =====================================================================
+    {
+      type: 'collapsible',
+      label: 'Read aloud',
+      admin: {
+        position: 'sidebar',
+        initCollapsed: false,
+        description: 'Audio version of this post. Optional.',
+      },
+      fields: [
+        {
+          name: 'readAloud',
+          type: 'group',
+          label: false,
+          fields: [
+            {
+              name: 'generateButton',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '/components/admin/ReadAloudButton#ReadAloudButton',
+                },
+              },
+            },
+            {
+              name: 'audio',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Audio file',
+              filterOptions: { mimeType: { contains: 'audio' } },
+              admin: {
+                description:
+                  'Filled by the button. Clear it to remove the read aloud option from this post.',
+              },
+            },
+            { name: 'voice', type: 'text', label: 'Voice', admin: { readOnly: true } },
+            { name: 'chars', type: 'number', label: 'Characters read', admin: { readOnly: true } },
+            {
+              name: 'generatedAt',
+              type: 'date',
+              label: 'Generated at',
+              admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+            },
+            { name: 'textHash', type: 'text', admin: { hidden: true } },
+            {
+              name: 'stale',
+              type: 'checkbox',
+              defaultValue: false,
+              label: 'Audio is out of date',
+              admin: { readOnly: true },
+            },
+          ],
+        },
+      ],
+    },
     // =====================================================================
     // MIGRATION / INTERNAL — collapsed panel in the sidebar
     // (field name stays `legacy`, so existing data is untouched)

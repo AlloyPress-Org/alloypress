@@ -39,9 +39,10 @@ import { revalidationStatusEndpoint } from './endpoints/revalidationStatus'
 
 import { AuditLogs } from './collections/AuditLogs'
 import { auditLogPlugin } from './plugins/auditLog'
-import { ImageSlots } from './collections/ImageSlots'
+import { PartnerPicks } from './collections/PartnerPicks'
 import { redirectAfterChange, redirectAfterDelete } from './hooks/revalidateWeb'
 import { FallbackAds } from './globals/FallbackAds'
+import { PostFeedback } from './collections/PostFeedback'
 
 const filename = fileURLToPath(import.meta.url)
 
@@ -206,9 +207,11 @@ export default buildConfig({
 
     HomepageSettings,
 
-    ImageSlots,
+    PartnerPicks,
 
     Subscribers,
+
+    PostFeedback,
 
     AuditLogs,
 
@@ -223,7 +226,7 @@ export default buildConfig({
     FallbackAds,
 
   ],
-  
+
   // =========================================================
   // EDITOR
   // =========================================================
