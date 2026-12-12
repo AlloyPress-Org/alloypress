@@ -7,27 +7,25 @@ import {
   Check,
   Copy,
   FileText,
-  Link2,
   ChevronDown,
   Share2,
   Sparkles,
   Send,
   CalendarDays,
   Clock3,
+  Headphones,
+  Pause,
+  Play,
+  ThumbsUp,
+  ThumbsDown,
+  ArrowUp,
+  ArrowUpRight,
   X as LucideX,
 } from "lucide-react";
 import FaqAccordion from './FaqAccordion'
 import { extractFaqs } from '@/lib/faq-from-html'
-import {
-  FaWhatsapp,
-  FaLinkedinIn,
-  FaXTwitter,
-  FaRedditAlien,
-  FaPinterestP,
-} from "react-icons/fa6";
 import AdSenseSidebar from "@/components/ads/AdSenseSidebar";
 import AdSenseInArticle from "@/components/ads/AdSenseInArticle";
-import BackToTop from "@/components/BackToTop";
 import { buildLinkAttrs, isInternalUrl } from "@/lib/linkRel";
 import { addUtm, addUtmToHtml } from "@/lib/utm";
 import PostImageSlot from "@/components/blogs/PostImageSlot";
@@ -39,6 +37,21 @@ import dynamic from "next/dynamic";
 import type { LightboxSlide } from "./ArticleLightbox";
 
 const ArticleLightbox = dynamic(() => import("./ArticleLightbox"), { ssr: false });
+/** One partner card (text only). Comes from the CMS "Partner picks" collection. */
+export type PartnerPick = {
+  id: string | number;
+  /** max 20 characters */
+  heading: string;
+  /** max 50 characters */
+  body: string;
+  /** square, shown at 32x32. Without it the first letter of the heading is shown. */
+  logoUrl?: string | null;
+  /** https only */
+  href: string;
+  /** sponsored (default) or nofollow */
+  linkType?: "sponsored" | "nofollow";
+};
+
 type Props = {
   post: any;
   related: any[];
@@ -48,6 +61,7 @@ type Props = {
   subcategory?: { slug: string; label: string } | null;
   imageSlot?: ImageSlot | null;
   fallbackAds?: FallbackAd[];
+  partnerPicks?: PartnerPick[];
 };
 
 /* -------------------------------------------------------------------------- */
@@ -1963,11 +1977,13 @@ function ArticleRenderer({
   content,
   headingIds,
   afterTldr,
+  afterSection2,
   onImageClick,
 }: {
   content: any;
   headingIds: Map<any, string>;
   afterTldr?: ReactNode;
+  afterSection2?: ReactNode;
   onImageClick?: (slides: LightboxSlide[], index: number) => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -1986,13 +2002,19 @@ function ArticleRenderer({
       : [];
   });
 
+  // In-article ads: after section 1 (before the 2nd H2) and after section 3
+  // (before the 4th H2). Under 600 words only the first one is used.
+  const articleWordCount = textFromNodes(children)
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   const adIndexes = [
-    h2Indexes[Math.floor(h2Indexes.length / 3)],
-    h2Indexes[Math.floor((h2Indexes.length * 2) / 3)],
-  ].filter(
-    (index, position, indexes) =>
-      index !== undefined && indexes.indexOf(index) === position
-  );
+    h2Indexes[1],
+    articleWordCount >= 600 ? h2Indexes[3] : undefined,
+  ].filter((index): index is number => index !== undefined);
+
+  // Partner card for tablet / phone: after section 2 (before the 3rd H2)
+  const section2EndIndex = h2Indexes[2];
 
 
   useEffect(() => {
@@ -2402,6 +2424,8 @@ function ArticleRenderer({
             />
           )}
 
+          {i === section2EndIndex && afterSection2 ? afterSection2 : null}
+
           <RenderNode
             node={node}
             index={i}
@@ -2583,6 +2607,1365 @@ function SlotCarousel({
 
 
 /* -------------------------------------------------------------------------- */
+/* Tracking + small helpers (redesign)                                        */
+/* -------------------------------------------------------------------------- */
+
+type DataLayerWindow = Window & { dataLayer?: unknown[] };
+
+function track(event: string, params: Record<string, unknown> = {}) {
+  try {
+    const w = window as DataLayerWindow;
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ event, ...params });
+  } catch {
+    // Tracking must never break the page.
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function postJson(url: string, body: unknown): Promise<Response | null> {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => null);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Listen (browser speech, one paragraph at a time)                           */
+/* -------------------------------------------------------------------------- */
+
+type ListenState = "idle" | "playing" | "paused";
+
+const LISTEN_RATES: number[] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+function formatRate(rate: number): string {
+  return `${rate}×`;
+}
+
+type ListenControl = {
+  supported: boolean;
+  state: ListenState;
+  rate: number;
+  toggle: () => void;
+  setSpeed: (rate: number) => void;
+  /** Read from the first word of a text selection, then keep going to the end. */
+  readFromRange: (range: Range) => void;
+};
+
+const LISTEN_ITEM_SELECTOR = "h2, h3, h4, p.post-p, li, .styled-box-body p";
+
+// Ads, partner cards, "Read also", widgets and tables are never read aloud.
+const LISTEN_SKIP_SELECTOR =
+  ".article-inline-ad, .ap-partner, .ap-read-also, .ap-after-section-2, .ap-slot-after-tldr, .ap-onpage-inline, .post-live-code, .post-inline-toc, .post-code, .table-scroll, .lite-youtube";
+
+function collectListenItems(): HTMLElement[] {
+  const items: HTMLElement[] = [];
+
+  const title = document.querySelector<HTMLElement>(".single-post .post-title");
+  if (title?.textContent?.trim()) items.push(title);
+
+  const root = document.querySelector<HTMLElement>(".single-post .post-content");
+  if (!root) return items;
+
+  root.querySelectorAll<HTMLElement>(LISTEN_ITEM_SELECTOR).forEach((el) => {
+    if (el.closest(LISTEN_SKIP_SELECTOR)) return;
+
+    const text = el.textContent?.trim() || "";
+    if (!text || /^read also\b/i.test(text)) return;
+
+    // A container (for example an <li> that holds a paragraph) is skipped,
+    // its children are read on their own.
+    if (el.querySelector(LISTEN_ITEM_SELECTOR)) return;
+
+    items.push(el);
+  });
+
+  return items;
+}
+
+/** Which paragraph a selection starts in, and how many characters to skip in it. */
+function locateListenStart(
+  items: HTMLElement[],
+  range: Range
+): { index: number; skip: number } {
+  const node = range.startContainer;
+  const index = items.findIndex((el) => el.contains(node));
+
+  if (index >= 0) {
+    const before = document.createRange();
+    before.selectNodeContents(items[index]);
+    before.setEnd(range.startContainer, range.startOffset);
+    return { index, skip: before.toString().length };
+  }
+
+  // The selection starts outside a readable paragraph: use the next readable one.
+  const next = items.findIndex(
+    (el) => node.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+
+  return { index: next >= 0 ? next : 0, skip: 0 };
+}
+
+function useListen(): ListenControl {
+  const [supported, setSupported] = useState(false);
+  const [state, setState] = useState<ListenState>("idle");
+  const [rate, setRate] = useState(1);
+
+  const stateRef = useRef<ListenState>("idle");
+  const rateRef = useRef(1);
+  const runRef = useRef(0);
+  const itemsRef = useRef<HTMLElement[]>([]);
+  const indexRef = useRef(0);
+  const activeRef = useRef<HTMLElement | null>(null);
+  const speakRef = useRef<(index: number, run: number, skip?: number) => void>(
+    () => { }
+  );
+
+  const setBoth = useCallback((next: ListenState) => {
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
+  const clearHighlight = useCallback(() => {
+    activeRef.current?.classList.remove("ap-listening");
+    activeRef.current = null;
+  }, []);
+
+  // Reads one paragraph, then the next one. All state lives in refs, so the
+  // callbacks of an older utterance can never read stale values.
+  speakRef.current = (index, run, skip = 0) => {
+    if (run !== runRef.current) return;
+
+    clearHighlight();
+
+    const items = itemsRef.current;
+
+    if (index >= items.length) {
+      setBoth("idle");
+      track("listen_complete");
+      return;
+    }
+
+    indexRef.current = index;
+
+    const el = items[index];
+    const full = el.textContent || "";
+
+    // Never start in the middle of a word
+    let from = Math.min(skip, full.length);
+    while (from > 0 && !/\s/.test(full[from - 1])) from -= 1;
+
+    const text = full.slice(from).trim();
+
+    if (!text) {
+      speakRef.current(index + 1, run);
+      return;
+    }
+
+    el.classList.add("ap-listening");
+    activeRef.current = el;
+
+    const box = el.getBoundingClientRect();
+    if (box.top < 80 || box.bottom > window.innerHeight - 40) {
+      el.scrollIntoView({
+        block: "center",
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = document.documentElement.lang || "en";
+    utterance.rate = rateRef.current;
+    utterance.onend = () => speakRef.current(index + 1, run);
+    utterance.onerror = (event) => {
+      if (run !== runRef.current) return;
+      if (event.error === "canceled" || event.error === "interrupted") return;
+      speakRef.current(index + 1, run);
+    };
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  useEffect(() => {
+    setSupported(
+      "speechSynthesis" in window && "SpeechSynthesisUtterance" in window
+    );
+
+    try {
+      const saved = Number(window.localStorage.getItem("ap-listen-rate"));
+      if (LISTEN_RATES.includes(saved)) {
+        rateRef.current = saved;
+        setRate(saved);
+      }
+    } catch {
+      // ignore
+    }
+
+    const stopAll = () => {
+      runRef.current += 1;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      activeRef.current?.classList.remove("ap-listening");
+      activeRef.current = null;
+    };
+
+    const onHide = () => {
+      if (stateRef.current === "idle") return;
+      stopAll();
+      stateRef.current = "idle";
+      setState("idle");
+    };
+
+    window.addEventListener("pagehide", onHide);
+
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      stopAll();
+    };
+  }, []);
+
+  const begin = useCallback(
+    (items: HTMLElement[], index: number, skip: number) => {
+      window.speechSynthesis.cancel();
+
+      itemsRef.current = items;
+
+      const run = ++runRef.current;
+
+      track("listen_start");
+      setBoth("playing");
+      speakRef.current(index, run, skip);
+    },
+    [setBoth]
+  );
+
+  const toggle = useCallback(() => {
+    if (!("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+
+    if (stateRef.current === "idle") {
+      const items = collectListenItems();
+      if (items.length) begin(items, 0, 0);
+    } else if (stateRef.current === "playing") {
+      synth.pause();
+      setBoth("paused");
+    } else {
+      synth.resume();
+      setBoth("playing");
+    }
+  }, [begin, setBoth]);
+
+  const readFromRange = useCallback(
+    (range: Range) => {
+      if (!("speechSynthesis" in window)) return;
+
+      const items = collectListenItems();
+      if (!items.length) return;
+
+      const { index, skip } = locateListenStart(items, range);
+      begin(items, index, skip);
+    },
+    [begin]
+  );
+
+  const setSpeed = useCallback(
+    (next: number) => {
+      if (!LISTEN_RATES.includes(next)) return;
+
+      rateRef.current = next;
+      setRate(next);
+
+      try {
+        window.localStorage.setItem("ap-listen-rate", String(next));
+      } catch {
+        // ignore
+      }
+
+      track("listen_speed", { rate: next });
+
+      // Apply it now: the paragraph being read starts again at the new speed.
+      if (stateRef.current !== "idle" && "speechSynthesis" in window) {
+        const run = ++runRef.current;
+        window.speechSynthesis.cancel();
+        setBoth("playing");
+        speakRef.current(indexRef.current, run);
+      }
+    },
+    [setBoth]
+  );
+
+  return { supported, state, rate, toggle, setSpeed, readFromRange };
+}
+/* -------------------------------------------------------------------------- */
+/* Helpful vote (one vote per browser, tap again to undo)                     */
+/* -------------------------------------------------------------------------- */
+
+type HelpfulVote = "yes" | "no" | null;
+
+type HelpfulControl = {
+  vote: HelpfulVote;
+  commentSent: boolean;
+  choose: (next: "yes" | "no") => void;
+  sendComment: (text: string) => void;
+};
+
+function getVisitorId(): string {
+  const KEY = "ap-visitor-id";
+  const makeId = () =>
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+
+  try {
+    const saved = window.localStorage.getItem(KEY);
+    if (saved && /^[A-Za-z0-9_-]{8,64}$/.test(saved)) return saved;
+
+    const fresh = makeId();
+    window.localStorage.setItem(KEY, fresh);
+    return fresh;
+  } catch {
+    return makeId();
+  }
+}
+
+function useHelpful(): HelpfulControl {
+  const [vote, setVote] = useState<HelpfulVote>(null);
+  const [commentSent, setCommentSent] = useState(false);
+  const voteRef = useRef<HelpfulVote>(null);
+
+  const storageKey = () => `ap-helpful:${window.location.pathname}`;
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey());
+      if (saved === "yes" || saved === "no") {
+        voteRef.current = saved;
+        setVote(saved);
+      }
+    } catch {
+      // Storage can be blocked: the vote just is not remembered.
+    }
+  }, []);
+
+  // One vote per browser. Tapping the other button changes the vote.
+  const choose = useCallback((next: "yes" | "no") => {
+    if (voteRef.current === next) return;
+
+    voteRef.current = next;
+    setVote(next);
+    setCommentSent(false);
+
+    try {
+      window.localStorage.setItem(storageKey(), next);
+    } catch {
+      // ignore
+    }
+
+    track(next === "yes" ? "helpful_yes" : "helpful_no");
+
+    void postJson("/api/helpful", {
+      path: window.location.pathname,
+      vote: next,
+      visitorId: getVisitorId(),
+    });
+  }, []);
+
+  const sendComment = useCallback((text: string) => {
+    const comment = text.trim().slice(0, 200);
+    if (!comment || voteRef.current !== "no") return;
+
+    setCommentSent(true);
+
+    void postJson("/api/helpful", {
+      path: window.location.pathname,
+      vote: "no",
+      comment,
+      visitorId: getVisitorId(),
+    });
+  }, []);
+
+  return { vote, commentSent, choose, sendComment };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Share (device share sheet, otherwise copy the link)                        */
+/* -------------------------------------------------------------------------- */
+
+function useShare(title: string) {
+  const [copied, setCopied] = useState(false);
+
+  const share = useCallback(async () => {
+    const url = window.location.href;
+    track("share");
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if ((error as { name?: string })?.name === "AbortError") return;
+        // Any other failure: fall back to copying the link.
+      }
+    }
+
+    const ok = await copyText(url);
+
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }
+  }, [title]);
+
+  return { copied, share };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Buttons                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function ListenButton({
+  listen,
+  minutes,
+  variant,
+}: {
+  listen: ListenControl;
+  minutes: number;
+  variant: "hero" | "bar";
+}) {
+  if (!listen.supported) return null;
+
+  const label =
+    listen.state === "playing"
+      ? "Pause"
+      : listen.state === "paused"
+        ? "Resume"
+        : variant === "hero"
+          ? `Listen · ${minutes} min`
+          : "Listen";
+
+  const Icon =
+    listen.state === "playing"
+      ? Pause
+      : listen.state === "paused"
+        ? Play
+        : Headphones;
+
+  return (
+    <button
+      type="button"
+      className={`ap-action-btn ap-action-btn--${variant}`}
+      onClick={listen.toggle}
+    >
+      <Icon aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function ShareButton({
+  onShare,
+  copied,
+  variant,
+}: {
+  onShare: () => void;
+  copied: boolean;
+  variant: "hero" | "bar";
+}) {
+  return (
+    <button
+      type="button"
+      className={`ap-action-btn ap-action-btn--${variant}`}
+      onClick={onShare}
+    >
+      {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
+      <span>{copied ? "Link copied" : "Share"}</span>
+    </button>
+  );
+}
+
+function SpeedMenu({
+  listen,
+  variant,
+  placement = "down",
+}: {
+  listen: ListenControl;
+  variant: "hero" | "bar" | "popup";
+  placement?: "down" | "up";
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    const onDown = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
+  if (!listen.supported) return null;
+
+  return (
+    <div className={`ap-speed ap-speed--${variant}`} ref={rootRef}>
+      <button
+        type="button"
+        className="ap-speed-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Reading speed ${formatRate(listen.rate)}`}
+        title="Reading speed"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>{formatRate(listen.rate)}</span>
+        <ChevronDown aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <ul
+          className={`ap-speed-menu ap-speed-menu--${placement}`}
+          role="listbox"
+          aria-label="Reading speed"
+        >
+          {LISTEN_RATES.map((value) => (
+            <li key={value} role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected={value === listen.rate}
+                className={value === listen.rate ? "is-selected" : undefined}
+                onClick={() => {
+                  listen.setSpeed(value);
+                  setOpen(false);
+                }}
+              >
+                {formatRate(value)}
+                {value === 1 ? <small>Normal</small> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/* Select any text in the article -> "Read aloud" starts from that word. */
+function ReadAloudPopup({ listen }: { listen: ListenControl }) {
+  const [pos, setPos] = useState<{ top: number; left: number; up: boolean } | null>(null);
+  const rangeRef = useRef<Range | null>(null);
+
+  useEffect(() => {
+    if (!listen.supported) return;
+
+    let frame = 0;
+    let dragging = false;
+
+    const hide = () => {
+      rangeRef.current = null;
+      setPos(null);
+    };
+
+    const update = () => {
+      frame = 0;
+
+      // Wait until the mouse button is released, so the button does not
+      // jump around while the text is still being selected.
+      if (dragging) return;
+
+      const selection = window.getSelection();
+
+      if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+        hide();
+        return;
+      }
+
+      const range = selection.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      const element =
+        container.nodeType === Node.ELEMENT_NODE
+          ? (container as Element)
+          : container.parentElement;
+
+      if (
+        !element?.closest(".single-post .post-content") ||
+        selection.toString().trim().length < 3
+      ) {
+        hide();
+        return;
+      }
+
+      const rect = range.getBoundingClientRect();
+
+      if (
+        (!rect.width && !rect.height) ||
+        rect.bottom < 0 ||
+        rect.top > window.innerHeight
+      ) {
+        hide();
+        return;
+      }
+
+      rangeRef.current = range.cloneRange();
+
+      // On touch screens the system menu opens above the text: go below it.
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const below = coarse || rect.top < 90;
+
+      const top = below
+        ? Math.min(rect.bottom + 12, window.innerHeight - 60)
+        : rect.top - 52;
+
+      setPos({
+        // the speed list opens upwards when the popup is in the lower half
+        up: top > window.innerHeight * 0.55,
+        top,
+        left: Math.min(
+          Math.max(rect.left + rect.width / 2, 120),
+          window.innerWidth - 120
+        ),
+      });
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const onDown = () => {
+      dragging = true;
+    };
+
+    const onUp = () => {
+      dragging = false;
+      schedule();
+    };
+
+    document.addEventListener("selectionchange", schedule);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onUp);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    return () => {
+      document.removeEventListener("selectionchange", schedule);
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [listen.supported]);
+
+  if (!listen.supported || !pos) return null;
+
+  return (
+    <div
+      className="ap-readaloud"
+      role="toolbar"
+      aria-label="Read aloud"
+      style={{ top: pos.top, left: pos.left }}
+      onMouseDown={(event) => event.preventDefault()}
+    >
+      <button
+        type="button"
+        className="ap-readaloud-btn"
+        onClick={() => {
+          const range = rangeRef.current;
+          if (range) listen.readFromRange(range);
+
+          window.getSelection()?.removeAllRanges();
+          rangeRef.current = null;
+          setPos(null);
+        }}
+      >
+        <Headphones aria-hidden="true" />
+        <span>Read aloud</span>
+      </button>
+
+      <SpeedMenu listen={listen} variant="popup" placement={pos.up ? "up" : "down"} />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* On this page                                                               */
+/* -------------------------------------------------------------------------- */
+
+type TocHeading = { id: string; text: string; level: 2 };
+
+function TocList({ headings }: { headings: TocHeading[] }) {
+  const [activeId, setActiveId] = useState("");
+  const listRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      let current = headings[0]?.id || "";
+
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+
+      if (atBottom && headings.length) {
+        current = headings[headings.length - 1].id;
+      } else {
+        for (const item of headings) {
+          const el = document.getElementById(item.id);
+          if (!el) continue;
+          if (el.getBoundingClientRect().top <= 140) current = item.id;
+          else break;
+        }
+      }
+
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [headings]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !activeId) return;
+
+    const link = list.querySelector<HTMLElement>(
+      `[data-toc-id="${CSS.escape(activeId)}"]`
+    );
+    if (!link) return;
+
+    const listRect = list.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+
+    list.scrollTo({
+      top:
+        list.scrollTop +
+        (linkRect.top - listRect.top) -
+        list.clientHeight / 2 +
+        linkRect.height / 2,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, [activeId]);
+
+  return (
+    <nav
+      id="article-toc-list"
+      ref={listRef}
+      className="toc-list"
+      aria-label="Article sections"
+    >
+      {headings.map((item, i) => (
+        <a
+          key={`${item.id}-${i}`}
+          href={`#${item.id}`}
+          data-toc-id={item.id}
+          className={`toc-link${item.id === activeId ? " is-active" : ""}`}
+          aria-current={item.id === activeId ? "location" : undefined}
+          onClick={() => track("toc_click", { section: item.text })}
+        >
+          <span className="toc-bullet" aria-hidden="true">•</span>
+          <span>{item.text}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/* Tablet and phone: closed row ("Show +") under the key takeaways. */
+function OnPageInline({ headings }: { headings: TocHeading[] }) {
+  const [open, setOpen] = useState(false);
+
+  if (headings.length < 2) return null;
+
+  return (
+    <section className="ap-onpage-inline" aria-label="On this page">
+      <button
+        type="button"
+        className="ap-onpage-toggle"
+        aria-expanded={open}
+        aria-controls="ap-onpage-list"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>On this page</span>
+        <span aria-hidden="true">{open ? "Hide −" : "Show +"}</span>
+      </button>
+
+      {open ? (
+        <nav id="ap-onpage-list" className="ap-onpage-list" aria-label="Article sections">
+          {headings.map((item, i) => (
+            <a
+              key={`${item.id}-${i}`}
+              href={`#${item.id}`}
+              onClick={() => track("toc_click", { section: item.text })}
+            >
+              {item.text}
+            </a>
+          ))}
+        </nav>
+      ) : null}
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Partner picks (text cards, no autoplay)                                    */
+/* -------------------------------------------------------------------------- */
+
+function PartnerPicks({
+  picks,
+  variant,
+}: {
+  picks: PartnerPick[];
+  variant: "desktop" | "mobile";
+}) {
+  // Every active partner is shown, in the order set in the CMS.
+  const shown = useMemo(
+    () => picks.filter((pick) => /^https:\/\//i.test(pick.href)),
+    [picks]
+  );
+
+  if (!shown.length) return null;
+
+  return (
+    <section
+      className={`ap-partner ap-partner--${variant}`}
+      aria-label="Partner picks"
+    >
+      {variant === "desktop" ? (
+        <header className="ap-partner-head">
+          <h2 className="ap-partner-title">Partner picks</h2>
+          <p className="ap-partner-sub">Tools we use and recommend</p>
+        </header>
+      ) : (
+        <p className="ap-partner-sub ap-partner-sub--mobile">
+          A tool we use and recommend · affiliate link
+        </p>
+      )}
+
+      <div className="ap-partner-list">
+        {shown.map((pick) => (
+          <a
+            key={pick.id}
+            className="ap-partner-card"
+            href={pick.href}
+            target="_blank"
+            rel={`${pick.linkType === "nofollow" ? "nofollow" : "sponsored"} noopener`}
+            onClick={() => track("partner_click", { partner: pick.heading })}
+          >
+            <span className="ap-partner-logo" aria-hidden="true">
+              {pick.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={pick.logoUrl}
+                  alt=""
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                pick.heading.trim().charAt(0).toUpperCase()
+              )}
+            </span>
+
+            <span className="ap-partner-text">
+              <span className="ap-partner-name">{pick.heading}</span>
+              <span className="ap-partner-body">{pick.body}</span>
+              <span className="ap-partner-cta">
+                Try now
+                <ArrowUpRight aria-hidden="true" />
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      {variant === "desktop" ? (
+        <p className="ap-partner-note">Affiliate links · we may earn a commission</p>
+      ) : null}
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Top bar (appears after the top section, replaces header + TOC bar)         */
+/* -------------------------------------------------------------------------- */
+
+function TopBar({
+  title,
+  headings,
+  listen,
+  minutes,
+  helpful,
+  share,
+}: {
+  title: string;
+  headings: TocHeading[];
+  listen: ListenControl;
+  minutes: number;
+  helpful: HelpfulControl;
+  share: { copied: boolean; share: () => void };
+}) {
+  const [visible, setVisible] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>(".single-post .post-hero");
+    const article = document.querySelector<HTMLElement>(".single-post .article-column");
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      // Shows once the bottom of the top section passes the top of the screen.
+      const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
+      setVisible(heroBottom <= 0);
+
+      // Progress: article start to article end (not the footer).
+      if (article && progressRef.current) {
+        const rect = article.getBoundingClientRect();
+        const total = Math.max(1, rect.height - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, -rect.top / total));
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visible) setMenuOpen(false);
+  }, [visible]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    const onDown = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [menuOpen]);
+
+  const inertProps = visible ? {} : ({ inert: true } as object);
+
+  return (
+    <div
+      className={`ap-topbar${visible ? " is-visible" : ""}`}
+      role="region"
+      aria-label="Article tools"
+      {...inertProps}
+    >
+      <div className="ap-topbar-progress" aria-hidden="true">
+        <span ref={progressRef} />
+      </div>
+
+      <div className="post-shell ap-topbar-inner">
+        <p className="ap-topbar-title">{title}</p>
+
+        <div className="ap-topbar-actions">
+          {headings.length >= 2 ? (
+            <div className="ap-topbar-contents" ref={menuRef}>
+              <button
+                type="button"
+                className="ap-action-btn ap-action-btn--bar"
+                aria-expanded={menuOpen}
+                aria-controls="ap-topbar-menu"
+                onClick={() => setMenuOpen((value) => !value)}
+              >
+                <FileText aria-hidden="true" />
+                <span>Contents</span>
+                <ChevronDown className="ap-action-chevron" aria-hidden="true" />
+              </button>
+
+              {menuOpen ? (
+                <nav
+                  id="ap-topbar-menu"
+                  className="ap-topbar-menu"
+                  aria-label="Article sections"
+                >
+                  {headings.map((item, i) => (
+                    <a
+                      key={`${item.id}-${i}`}
+                      href={`#${item.id}`}
+                      onClick={() => {
+                        track("toc_click", { section: item.text });
+                        setMenuOpen(false);
+                      }}
+                    >
+                      {item.text}
+                    </a>
+                  ))}
+                </nav>
+              ) : null}
+            </div>
+          ) : null}
+
+          <ListenButton listen={listen} minutes={minutes} variant="bar" />
+          {listen.state !== "idle" ? (
+            <SpeedMenu listen={listen} variant="bar" />
+          ) : null}
+
+          <button
+            type="button"
+            className="ap-action-btn ap-action-btn--bar"
+            aria-pressed={helpful.vote === "yes"}
+            onClick={() => helpful.choose("yes")}
+          >
+            <ThumbsUp aria-hidden="true" />
+            <span>{helpful.vote === "yes" ? "Thanks!" : "Helpful"}</span>
+          </button>
+
+          <ShareButton
+            onShare={share.share}
+            copied={share.copied}
+            variant="bar"
+          />
+
+          <button
+            type="button"
+            className="ap-action-btn ap-action-btn--bar"
+            onClick={() =>
+              window.scrollTo({
+                top: 0,
+                left: 0,
+                behavior: prefersReducedMotion() ? "auto" : "smooth",
+              })
+            }
+          >
+            <ArrowUp aria-hidden="true" />
+            <span>Top</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* End of article: Was this useful? + Newsletter                              */
+/* -------------------------------------------------------------------------- */
+
+function HelpfulBlock({ helpful }: { helpful: HelpfulControl }) {
+  const [text, setText] = useState("");
+
+  return (
+    <section className="ap-helpful" aria-labelledby="ap-helpful-title">
+      <h2 id="ap-helpful-title" className="ap-helpful-title">
+        Was this useful?
+      </h2>
+
+      <div className="ap-helpful-actions">
+        <button
+          type="button"
+          className="ap-action-btn ap-helpful-btn"
+          aria-pressed={helpful.vote === "yes"}
+          onClick={() => helpful.choose("yes")}
+        >
+          <ThumbsUp aria-hidden="true" />
+          <span>{helpful.vote === "yes" ? "Thanks!" : "Helpful"}</span>
+        </button>
+
+        <button
+          type="button"
+          className="ap-action-btn ap-helpful-btn"
+          aria-pressed={helpful.vote === "no"}
+          onClick={() => helpful.choose("no")}
+        >
+          <ThumbsDown aria-hidden="true" />
+          <span>Not really</span>
+        </button>
+      </div>
+
+      {helpful.vote === "no" ? (
+        helpful.commentSent ? (
+          <p className="ap-helpful-thanks" role="status">
+            Thanks for the feedback.
+          </p>
+        ) : (
+          <form
+            className="ap-helpful-comment"
+            onSubmit={(event) => {
+              event.preventDefault();
+              helpful.sendComment(text);
+              setText("");
+            }}
+          >
+            <input
+              type="text"
+              maxLength={200}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="What was missing? (optional)"
+              aria-label="What was missing? (optional)"
+            />
+            <button type="submit" className="ap-action-btn">
+              Send
+            </button>
+          </form>
+        )
+      ) : null}
+    </section>
+  );
+}
+
+type NewsletterState = "closed" | "open" | "sending" | "done" | "invalid" | "error";
+
+// Values must match NEWSLETTER_INTERESTS in the CMS Subscribers collection
+// (same list as the home page newsletter).
+const NEWSLETTER_INTERESTS = [
+  { value: "guides-tutorials", label: "AI Guides & Tutorials" },
+  { value: "tools-recommendations", label: "AI Tools & Recommendations" },
+  { value: "reviews-comparisons", label: "AI Tool Reviews & Comparisons" },
+  { value: "news-updates", label: "AI News & Updates" },
+] as const;
+
+const NEWSLETTER_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type NewsletterStatus = "idle" | "loading" | "success";
+
+function NewsletterBlock() {
+  const [open, setOpen] = useState(false); // "Subscribe" opens the email field
+  const [email, setEmail] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [website, setWebsite] = useState(""); // honeypot
+  const [status, setStatus] = useState<NewsletterStatus>("idle");
+  const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const emailValid = NEWSLETTER_EMAIL_RE.test(email.trim());
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  function toggleInterest(value: string) {
+    setError("");
+    setSelected((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (status === "loading") return;
+
+    if (!open) {
+      setOpen(true);
+      return;
+    }
+
+    if (!emailValid) {
+      setError("Please enter a valid email address.");
+      inputRef.current?.focus();
+      return;
+    }
+
+    if (selected.length < 1) {
+      setError("Pick at least one topic to continue.");
+      return;
+    }
+
+    setStatus("loading");
+    setError("");
+
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          interests: selected,
+          website,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data?.error || "Something went wrong. Please try again.");
+        setStatus("idle");
+        return;
+      }
+
+      setStatus("success");
+      track("newsletter_signup");
+    } catch {
+      setError("Network error. Please try again.");
+      setStatus("idle");
+    }
+  }
+
+  return (
+    <section
+      className={`ap-newsletter${open && status !== "success" ? " is-open" : ""}`}
+      aria-labelledby="ap-newsletter-title"
+    >
+      <div className="ap-newsletter-copy">
+        <h2 id="ap-newsletter-title" className="ap-newsletter-title">
+          The week in AI, in one email
+        </h2>
+        <p className="ap-newsletter-sub">Unsubscribe anytime.</p>
+      </div>
+
+      {status === "success" ? (
+        <div className="ap-newsletter-success" role="status">
+          <span className="ap-newsletter-check" aria-hidden="true">✓</span>
+          <div>
+            <strong>You’re in!</strong>
+            <p>Thanks for joining the AlloyPress community. 💚</p>
+          </div>
+        </div>
+      ) : (
+        <form className="ap-newsletter-form" onSubmit={submit} noValidate>
+          <div className="ap-newsletter-row">
+            {open ? (
+              <input
+                ref={inputRef}
+                type="email"
+                className="ap-newsletter-input"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError("");
+                }}
+                placeholder="Your email address"
+                aria-label="Your email address"
+                autoComplete="email"
+                disabled={status === "loading"}
+                required
+              />
+            ) : null}
+
+            <button
+              type="submit"
+              className="ap-action-btn ap-newsletter-button"
+              disabled={status === "loading"}
+            >
+              {status === "loading" ? "Joining…" : "Subscribe"}
+            </button>
+          </div>
+
+          {/* Honeypot: hidden from people, bots fill it */}
+          <input
+            type="text"
+            name="website"
+            className="ap-newsletter-hp"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+          />
+
+          {/* Topics slide open once the email is valid */}
+          {open ? (
+            <div
+              className={`ap-newsletter-interests${emailValid ? " is-open" : ""}`}
+              aria-hidden={!emailValid}
+            >
+              <div className="ap-newsletter-interests-inner">
+                <p className="ap-newsletter-interests-label" id="ap-nl-interests-label">
+                  What do you want to hear about? Pick 1–4.
+                </p>
+
+                <div
+                  className="ap-newsletter-chips"
+                  role="group"
+                  aria-labelledby="ap-nl-interests-label"
+                >
+                  {NEWSLETTER_INTERESTS.map((item) => {
+                    const active = selected.includes(item.value);
+
+                    return (
+                      <button
+                        key={item.value}
+                        type="button"
+                        className={`ap-newsletter-chip${active ? " is-selected" : ""}`}
+                        aria-pressed={active}
+                        tabIndex={emailValid ? 0 : -1}
+                        onClick={() => toggleInterest(item.value)}
+                      >
+                        <span aria-hidden="true">{active ? "✓" : "+"}</span>
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {error ? (
+            <p className="ap-newsletter-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </form>
+      )}
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
 
@@ -2595,14 +3978,9 @@ export default function BlogPostView({
   subcategory = null,
   imageSlot = null,
   fallbackAds = [],
+  partnerPicks = [],
 }: Props) {
   const [aiOpen, setAiOpen] =
-    useState(false);
-
-  const [shareOpen, setShareOpen] =
-    useState(false);
-
-  const [copied, setCopied] =
     useState(false);
 
   const [badgeCopied, setBadgeCopied] = useState(false);
@@ -2612,10 +3990,6 @@ export default function BlogPostView({
     useState("");
 
   const AI_ENABLED = false;
-
-  const [tocOpen, setTocOpen] = useState(false);
-  const [desktopTocOpen, setDesktopTocOpen] = useState(true);
-  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
     setArticleUrl(window.location.href);
@@ -2637,53 +4011,6 @@ export default function BlogPostView({
         previousScrollRestoration;
     };
   }, [post?.slug]);
-  useEffect(() => {
-    if (!shareOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setShareOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [shareOpen]);
-
-  useEffect(() => {
-    if (!tocOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setTocOpen(false);
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [tocOpen]);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 821px)");
-
-    const updateViewport = () => {
-      setIsDesktop(mediaQuery.matches);
-    };
-
-    updateViewport();
-    mediaQuery.addEventListener("change", updateViewport);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateViewport);
-    };
-  }, []);
 
   const nodes =
     post?.content?.root?.children || [];
@@ -2727,12 +4054,6 @@ export default function BlogPostView({
     return Math.max(1, Math.ceil(wordCount / 200));
   }, [nodes]);
 
-  const categoryName =
-    typeof post?.category === "object"
-      ? post.category?.name ||
-      "Article"
-      : "Article";
-
   const date = post?.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString("en-US", {
       month: "short",
@@ -2772,20 +4093,6 @@ export default function BlogPostView({
     new Date(post.publishedAt).getTime() >
     24 * 60 * 60 * 1000;
 
-  function openShareWindow(url: string) {
-    const shareWindow = window.open(
-      url,
-      "alloypress-share",
-      "noopener,noreferrer,width=720,height=640,resizable=yes,scrollbars=yes"
-    );
-
-    if (shareWindow) {
-      shareWindow.opener = null;
-    }
-
-    setShareOpen(false);
-  }
-
   const badgeArticleUrl =
     articleUrl ||
     `https://alloypress.com/${category}/${post?.slug || ""}`;
@@ -2813,81 +4120,66 @@ export default function BlogPostView({
     }
   }
 
-  async function copyArticleLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-      setShareOpen(false);
-    } catch {
-      setCopied(false);
-    }
-  }
+  /* ---------------------------------------------------------------------- */
+  /* Redesign state: Listen, Helpful and Share are shared by every button    */
+  /* ---------------------------------------------------------------------- */
 
-  function shareOnWhatsApp() {
-    const url = `https://wa.me/?text=${encodeURIComponent(
-      window.location.href
-    )}`;
-
-    openShareWindow(url);
-  }
-
-  function shareOnLinkedIn() {
-    const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-      window.location.href
-    )}`;
-
-    openShareWindow(url);
-  }
-
-  function shareOnX() {
-    const url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-      window.location.href
-    )}`;
-
-    openShareWindow(url);
-  }
-
-  function shareOnReddit() {
-    const url = `https://www.reddit.com/submit?url=${encodeURIComponent(
-      window.location.href
-    )}`;
-
-    openShareWindow(url);
-  }
-
-  function shareOnPinterest() {
-    const url = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(
-      window.location.href
-    )}`;
-
-    openShareWindow(url);
-  }
-
-  function toggleToc() {
-    if (window.matchMedia("(min-width: 821px)").matches) {
-      setDesktopTocOpen((value) => !value);
-      return;
-    }
-
-    setTocOpen((value) => !value);
-  }
-
-  function handleTocKeyDown(
-    event: React.KeyboardEvent<HTMLButtonElement>
-  ) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      toggleToc();
-    }
-  }
+  const listen = useListen();
+  const helpful = useHelpful();
+  const share = useShare(
+    typeof post?.title === "string" ? post.title : "AlloyPress"
+  );
 
   const hasTldr = normalizeArticleContent(post?.content?.root?.children || []).some(isTldrNode);
+
+  const hasPicks = partnerPicks.length > 0;
+  const hasTags = Array.isArray(post?.tags) && post.tags.length > 0;
+
+  // "Tested by AlloyPress" badge: reviews and tool lists only.
+  const showBadge =
+    category === "reviews" ||
+    category === "listicles" ||
+    subcategory?.slug === "listicles";
+
+  // Own poster slot stays only until partner picks are connected.
+  const showLegacySlot = !hasPicks && Boolean(imageSlot);
+
+  const afterTldrNode =
+    hasTldr && (headings.length >= 2 || showLegacySlot) ? (
+      <>
+        <OnPageInline headings={headings} />
+        {showLegacySlot ? <ImageSlotCarousel slot={imageSlot} device="mobile" /> : null}
+      </>
+    ) : null;
+
+  const afterSection2Node = hasPicks ? (
+    <div className="ap-after-section-2">
+      <PartnerPicks picks={partnerPicks} variant="mobile" />
+    </div>
+  ) : null;
+
+  const showArticleEnd =
+    hasTags || showBadge || (!hasTldr && showLegacySlot);
 
   return (
     <>
 
       <main className="single-post">
+        {/* ---------------------------------------------------------------- */}
+        {/* Top bar: hidden on load, shows after the top section             */}
+        {/* ---------------------------------------------------------------- */}
+        <TopBar
+          title={typeof post?.title === "string" ? post.title : ""}
+          headings={headings}
+          listen={listen}
+          minutes={readingTime}
+          helpful={helpful}
+          share={share}
+        />
+
+        {/* Select text in the article, then "Read aloud" starts from there */}
+        <ReadAloudPopup listen={listen} />
+
         {/* ---------------------------------------------------------------- */}
         {/* Editorial hero                                                   */}
         {/* ---------------------------------------------------------------- */}
@@ -2982,6 +4274,12 @@ export default function BlogPostView({
                     </span>
 
                   </div>
+
+                  {/* Listen + Share sit under the author line (no Helpful here) */}
+                  <div className="post-hero-actions">
+                    <ListenButton listen={listen} minutes={readingTime} variant="hero" />
+                    <ShareButton onShare={share.share} copied={share.copied} variant="hero" />
+                  </div>
                 </div>
 
                 {/* RIGHT — featured image */}
@@ -3008,307 +4306,197 @@ export default function BlogPostView({
         </header>
 
         {/* ---------------------------------------------------------------- */}
-        {/* Reading toolbar (mobile/tablet): Contents | Share | Back to Top  */}
-        {/* Sits directly below the hero. Hidden on desktop via CSS.         */}
-        {/* ---------------------------------------------------------------- */}
-        <nav
-          className="single-post-reading-toolbar"
-          aria-label="Article navigation tools"
-        >
-          <div className="post-shell reading-toolbar-inner">
-            <button
-              type="button"
-              className="reading-toolbar-button"
-              aria-haspopup="dialog"
-              aria-expanded={tocOpen}
-              aria-controls="mobile-article-toc"
-              onClick={() => setTocOpen(true)}
-            >
-              <FileText aria-hidden="true" />
-              <span>TOC</span>
-              <ChevronDown
-                className="reading-toolbar-chevron"
-                aria-hidden="true"
-              />
-            </button>
-
-            <button
-              type="button"
-              className="reading-toolbar-button"
-              aria-haspopup="dialog"
-              aria-expanded={shareOpen}
-              onClick={() => setShareOpen(true)}
-            >
-              <Share2 aria-hidden="true" />
-              <span>Share</span>
-              <ChevronDown
-                className="reading-toolbar-chevron"
-                aria-hidden="true"
-              />
-            </button>
-
-            <BackToTop variant="toolbar" />
-          </div>
-        </nav>
-
-
-        {/* ---------------------------------------------------------------- */}
         {/* Main three-column reading workspace                               */}
         {/* ---------------------------------------------------------------- */}
 
         <div className="post-shell">
           <div className="post-layout">
-            {tocOpen ? (
-              <div
-                className="mobile-toc-backdrop"
-                role="presentation"
-                onMouseDown={(event) => {
-                  if (event.currentTarget === event.target) {
-                    setTocOpen(false);
-                  }
-                }}
-              >
-                <div
-                  id="mobile-article-toc"
-                  className="mobile-toc-sheet"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="mobile-toc-title"
-                >
-                  <div className="mobile-toc-header">
-                    <div>
-                      <div className="mobile-toc-kicker">Article navigation</div>
-                      <h2 id="mobile-toc-title">Table of Contents</h2>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="mobile-toc-close"
-                      aria-label="Close table of contents"
-                      onClick={() => setTocOpen(false)}
-                    >
-                      <LucideX aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  {headings.length ? (
-                    <nav
-                      className="mobile-toc-list"
-                      aria-label="Article sections"
-                    >
-                      {headings.map((item, i) => (
-                        <a
-                          key={`${item.id}-${i}`}
-                          href={`#${item.id}`}
-                          className="mobile-toc-link"
-                          onClick={() => setTocOpen(false)}
-                        >
-                          <span className="mobile-toc-number">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-
-                          <span className="mobile-toc-text">
-                            {item.text}
-                          </span>
-                        </a>
-                      ))}
-                    </nav>
-                  ) : (
-                    <div className="mobile-toc-empty">
-                      Article sections will appear here.
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : null}
-            {/* Left: compact sticky TOC */}
+            {/* Left: On this page + Partner picks (stick together) */}
             <aside
-              className={`toc${tocOpen ? " mobile-open" : ""
-                }${desktopTocOpen ? "" : " desktop-toc-collapsed"
-                }`}
-              data-open={tocOpen}
-              aria-label="Table of contents"
+              className="toc"
+              aria-label="On this page"
             >
-              <div className="toc-card">
-                <button
-                  type="button"
-                  className="toc-header"
-                  aria-expanded={isDesktop ? desktopTocOpen : tocOpen}
-                  aria-controls="article-toc-list"
-                  onClick={toggleToc}
-                  onKeyDown={handleTocKeyDown}
-                >
-                  <span>Table of Contents</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={
-                      (isDesktop ? desktopTocOpen : tocOpen)
-                        ? "toc-chevron-open"
-                        : ""
-                    }
-                  />
-                </button>
+              {headings.length >= 2 ? (
+                <div className="toc-card">
+                  <div className="toc-header ap-toc-title">On this page</div>
 
-                {headings.length ? (
-                  <nav
-                    id="article-toc-list"
-                    className="toc-list"
-                    aria-label="Article sections"
-                  >
-                    {headings.map((item, i) => (
-                      <a
-                        key={`${item.id}-${i}`}
-                        href={`#${item.id}`}
-                        className="toc-link"
-                        onClick={() => {
-                          if (!isDesktop) {
-                            setTocOpen(false);
-                          }
-                        }}
-                      >
-                        <span className="toc-bullet" aria-hidden="true">•</span>
-                        <span>{item.text}</span>
-                      </a>
-                    ))}
-                  </nav>
-                ) : (
-                  <div className="toc-empty">Article sections will appear here.</div>
-                )}
-              </div>
+                  <TocList headings={headings} />
+                </div>
+              ) : null}
 
-              <ImageSlotCarousel slot={imageSlot} device="desktop" />
+              {hasPicks ? (
+                <PartnerPicks picks={partnerPicks} variant="desktop" />
+              ) : (
+                <ImageSlotCarousel slot={imageSlot} device="desktop" />
+              )}
 
             </aside>
             {/* Center: article */}
             <article className="article-column">
 
+              {/* No TL;DR in this post: the closed "On this page" row opens the article */}
+              {!hasTldr ? <OnPageInline headings={headings} /> : null}
+
               <ArticleRenderer
                 content={post?.content}
                 headingIds={headingIds}
-                afterTldr={hasTldr ? <ImageSlotCarousel slot={imageSlot} device="mobile" /> : null}
+                afterTldr={afterTldrNode}
+                afterSection2={afterSection2Node}
                 onImageClick={(slides, index) => setLightbox({ slides, index })}
               />
 
-              {/* Desktop-only featured badge banner (above Article tags) */}
-              <section
-                className="badge-banner"
-                aria-label="Tested by AlloyPress badge"
-              >
-                <div className="badge-banner-badge">
-                  <div className="badge-banner-label">Tested by AlloyPress</div>
-
-                  <Image
-                    src="/badges/featured.svg"
-                    alt="Featured on AlloyPress"
-                    width={320}
-                    height={117}
-                    sizes="180px"
-                    className="badge-banner-image"
-                  />
-                </div>
-
-                <span className="badge-banner-divider" aria-hidden="true" />
-
-                <p className="badge-banner-text">
-                  If your tool is included in this article, copy this badge to
-                  show it was independently tested by our team.
-                </p>
-
-                <button
-                  type="button"
-                  className="badge-banner-button"
-                  onClick={copyBadgeEmbedCode}
-                  aria-label={
-                    badgeCopied ? "Badge code copied" : "Copy badge code"
-                  }
+              {/* Featured badge banner (reviews and tool lists only) */}
+              {showBadge ? (
+                <section
+                  className="badge-banner"
+                  aria-label="Tested by AlloyPress badge"
                 >
-                  {badgeCopied ? (
-                    <Check aria-hidden="true" />
-                  ) : (
-                    <Copy aria-hidden="true" />
-                  )}
-                  <span>{badgeCopied ? "Copied!" : "Copy Badge"}</span>
-                </button>
-              </section>
+                  <div className="badge-banner-badge">
+                    <div className="badge-banner-label">Tested by AlloyPress</div>
 
-              <div className="article-end">
-                <div className="side-label">Article tags</div>
-
-                <div className="tag-row">
-                  {(post?.tags || [])
-                    .slice(0, 8)
-                    .map((tag: any, i: number) => (
-                      <span className="tag" key={i}>
-                        {typeof tag === "string"
-                          ? tag
-                          : tag?.name ||
-                          tag?.slug ||
-                          "AI"}
-                      </span>
-                    ))}
-                </div>
-
-                {!hasTldr && <ImageSlotCarousel slot={imageSlot} device="mobile" />}
-
-                {/* Mobile AlloyPress Badge */}
-                <div className="mobile-alloypress-badge">
-                  <div className="side-label">Tested by AlloyPress</div>
-
-                  <div className="alloypress-badge-copy-box">
-                    <div className="alloypress-badge-preview">
-                      <Image
-                        src="/badges/featured.svg"
-                        alt="Featured on AlloyPress"
-                        width={320}
-                        height={117}
-                        sizes="(max-width: 820px) 200px, 170px"
-                        className="alloypress-badge-image"
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      className="alloypress-badge-copy-button"
-                      onClick={copyBadgeEmbedCode}
-                      aria-label={
-                        badgeCopied ? "Badge code copied" : "Copy badge code"
-                      }
-                      title={badgeCopied ? "Copied!" : "Copy badge code"}
-                    >
-                      {badgeCopied ? <Check /> : <Copy />}
-                    </button>
+                    <Image
+                      src="/badges/featured.svg"
+                      alt="Featured on AlloyPress"
+                      width={320}
+                      height={117}
+                      sizes="180px"
+                      className="badge-banner-image"
+                    />
                   </div>
 
-                  <p className="alloypress-badge-text">
-                    Is your tool in this article? Copy this badge to show it was independently tested by our team.
+                  <span className="badge-banner-divider" aria-hidden="true" />
+
+                  <p className="badge-banner-text">
+                    If your tool is included in this article, copy this badge to
+                    show it was independently tested by our team.
                   </p>
+
+                  <button
+                    type="button"
+                    className="badge-banner-button"
+                    onClick={copyBadgeEmbedCode}
+                    aria-label={
+                      badgeCopied ? "Badge code copied" : "Copy badge code"
+                    }
+                  >
+                    {badgeCopied ? (
+                      <Check aria-hidden="true" />
+                    ) : (
+                      <Copy aria-hidden="true" />
+                    )}
+                    <span>{badgeCopied ? "Copied!" : "Copy Badge"}</span>
+                  </button>
+                </section>
+              ) : null}
+
+              {showArticleEnd ? (
+                <div className="article-end">
+                  {hasTags ? (
+                    <>
+                      <div className="side-label">Article tags</div>
+
+                      <div className="tag-row">
+                        {(post?.tags || [])
+                          .slice(0, 8)
+                          .map((tag: any, i: number) => (
+                            <span className="tag" key={i}>
+                              {typeof tag === "string"
+                                ? tag
+                                : tag?.name ||
+                                tag?.slug ||
+                                "AI"}
+                            </span>
+                          ))}
+                      </div>
+                    </>
+                  ) : null}
+
+                  {!hasTldr && showLegacySlot ? (
+                    <ImageSlotCarousel slot={imageSlot} device="mobile" />
+                  ) : null}
+
+                  {/* Mobile AlloyPress Badge */}
+                  {showBadge ? (
+                    <div className="mobile-alloypress-badge">
+                      <div className="side-label">Tested by AlloyPress</div>
+
+                      <div className="alloypress-badge-copy-box">
+                        <div className="alloypress-badge-preview">
+                          <Image
+                            src="/badges/featured.svg"
+                            alt="Featured on AlloyPress"
+                            width={320}
+                            height={117}
+                            sizes="(max-width: 820px) 200px, 170px"
+                            className="alloypress-badge-image"
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          className="alloypress-badge-copy-button"
+                          onClick={copyBadgeEmbedCode}
+                          aria-label={
+                            badgeCopied ? "Badge code copied" : "Copy badge code"
+                          }
+                          title={badgeCopied ? "Copied!" : "Copy badge code"}
+                        >
+                          {badgeCopied ? <Check /> : <Copy />}
+                        </button>
+                      </div>
+
+                      <p className="alloypress-badge-text">
+                        Is your tool in this article? Copy this badge to show it was independently tested by our team.
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
-              </div>
+              ) : null}
+
+              {/* Article ends with: Was this useful, Newsletter */}
+              <HelpfulBlock helpful={helpful} />
+
+              <NewsletterBlock />
             </article>
 
-            {/* Right: share / ads / AI tools (desktop only; hidden on mobile via CSS) */}
+            {/* Right: Related reads, then the ad (desktop and tablet only; hidden on phone via CSS) */}
             <aside
               className="article-sidebar"
-              aria-label="Article tools"
+              aria-label="Related reads and ads"
             >
-              <div className="sidebar-card">
-                <div className="side-label">Share article</div>
+              {related?.length ? (
+                <section className="ap-related-reads" aria-labelledby="ap-related-reads-title">
+                  <h2 id="ap-related-reads-title" className="ap-related-reads-title">
+                    Related reads
+                  </h2>
 
-                <button
-                  type="button"
-                  className="share-trigger"
-                  aria-haspopup="dialog"
-                  aria-expanded={shareOpen}
-                  onClick={() => setShareOpen(true)}
-                >
-                  <span className="share-trigger-label">
-                    <Share2 aria-hidden="true" />
-                    Share
-                  </span>
-                </button>
-              </div>
+                  <ul className="ap-related-reads-list">
+                    {related.slice(0, 3).map((item: any) => {
+                      const img = mediaUrl(item.featuredImage);
 
-              {/* Ad directly below Share Article */}
+                      return (
+                        <li key={item.id}>
+                          <a href={`/${category}/${item.slug}`} className="ap-related-read">
+                            {img ? (
+                              <span className="ap-related-read-thumb">
+                                <SmartImage
+                                  src={img}
+                                  alt=""
+                                  width={192}
+                                  height={108}
+                                  sizes="96px"
+                                />
+                              </span>
+                            ) : null}
+                            <span className="ap-related-read-title">{item.title}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ) : null}
+
               <AdSenseSidebar fallbacks={fallbackAds} />
 
               {AI_ENABLED && (
@@ -3392,116 +4580,6 @@ export default function BlogPostView({
                 </div>
               </div>
             </section>
-          ) : null
-        }
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Share dialog                                                     */}
-        {/* ---------------------------------------------------------------- */}
-
-        {
-          shareOpen ? (
-            <div
-              className="share-modal-backdrop"
-              role="presentation"
-              onMouseDown={(event) => {
-                if (event.currentTarget === event.target) {
-                  setShareOpen(false);
-                }
-              }}
-            >
-              <div
-                className="share-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="share-modal-title"
-              >
-                <div className="share-modal-header">
-                  <div>
-                    <div className="share-modal-kicker">AlloyPress</div>
-                    <h3 id="share-modal-title">Share this article</h3>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="share-modal-close"
-                    aria-label="Close share dialog"
-                    onClick={() => setShareOpen(false)}
-                  >
-                    <LucideX aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="share-modal-options">
-
-                  <button
-                    type="button"
-                    className="share-option share-option-primary"
-                    onClick={shareOnWhatsApp}
-                  >
-                    <FaWhatsapp aria-hidden="true" />
-                    <span>WhatsApp</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="share-option"
-                    onClick={shareOnLinkedIn}
-                  >
-                    <FaLinkedinIn aria-hidden="true" />
-                    <span>LinkedIn</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="share-option"
-                    onClick={shareOnX}
-                  >
-                    <FaXTwitter aria-hidden="true" />
-                    <span>Share on X</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="share-option"
-                    onClick={shareOnReddit}
-                  >
-                    <FaRedditAlien aria-hidden="true" />
-                    <span>Reddit</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="share-option"
-                    onClick={shareOnPinterest}
-                  >
-                    <FaPinterestP aria-hidden="true" />
-                    <span>Pinterest</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="share-option"
-                    onClick={copyArticleLink}
-                  >
-                    {copied ? (
-                      <Check aria-hidden="true" />
-                    ) : (
-                      <Copy aria-hidden="true" />
-                    )}
-
-                    <span>
-                      {copied ? "Link copied" : "Copy link"}
-                    </span>
-                  </button>
-
-                </div>
-                <div className="share-modal-url">
-                  <Link2 aria-hidden="true" />
-                  <span title={articleUrl}>{articleUrl || "Article link"}</span>
-                </div>
-              </div>
-            </div>
           ) : null
         }
 

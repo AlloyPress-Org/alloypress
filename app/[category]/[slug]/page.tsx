@@ -27,6 +27,7 @@ import { permanentRedirect } from "next/navigation";
 import { resolveRedirect } from "@/lib/redirects";
 import { getKnownPostSlugs } from "@/lib/known-slugs";
 import { getFallbackAds } from "@/lib/fallback-ads";
+import { getPartnerPicks } from "@/lib/api/partnerPicks";
 
 // ============================================================
 // SITE
@@ -1061,9 +1062,10 @@ export default async function CategoryPostPage({
       post.featuredImage,
     );
 
-  const [imageSlot, fallbackAds] = await Promise.all([
+  const [imageSlot, fallbackAds, partnerPicks] = await Promise.all([
     getImageSlot(),
     getFallbackAds(),
+    getPartnerPicks(),
   ]);
 
   // ==========================================================
@@ -1162,6 +1164,7 @@ export default async function CategoryPostPage({
         }
         imageSlot={imageSlot}
         fallbackAds={fallbackAds}
+        partnerPicks={partnerPicks}
       />
     </>
   );

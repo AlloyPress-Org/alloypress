@@ -49,10 +49,10 @@ export default function AdSenseInArticle({
   }, [client, slot]);
 
   if (!client || !slot) return null;
-  return null;
+
   return (
-    <div className="article-inline-ad">
-      <span className="article-inline-ad-label">ADVERTISEMENT</span>
+    <div className="article-inline-ad" role="complementary" aria-label="Advertisements">
+      <span className="article-inline-ad-label">Advertisements</span>
 
       <ins
         ref={adRef}

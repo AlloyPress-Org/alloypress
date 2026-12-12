@@ -248,6 +248,8 @@ export async function POST(request: NextRequest) {
     } else if (scope === "homepage") {
       ["homepage", "homepage:featured"].forEach((t) => tags.add(t));
       paths.add("/");
+    } else if (scope === "partner-picks") {
+      tags.add("partner-picks");
     } else if (scope === "image-slots") {
       tags.add("image-slots");
     } else if (scope === "fallback-ads") {
@@ -264,6 +266,7 @@ export async function POST(request: NextRequest) {
         "homepage",
         "homepage:featured",
         "image-slots",
+        "partner-picks",
         "fallback-ads",
       ].forEach((t) => tags.add(t));
       ALL_HOME_CATEGORY_TAGS.forEach((t) => tags.add(t));

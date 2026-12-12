@@ -24,6 +24,7 @@ import { permanentRedirect } from "next/navigation";
 import { resolveRedirect } from "@/lib/redirects";
 import { getKnownPostSlugs } from "@/lib/known-slugs";
 import { getFallbackAds } from "@/lib/fallback-ads";
+import { getPartnerPicks } from "@/lib/api/partnerPicks";
 
 // ============================================================
 // BREADCRUMB CONSTANTS
@@ -646,9 +647,10 @@ export default async function BlogPostPage({
   const articleImage =
     imageUrl(post.featuredImage);
 
-  const [imageSlot, fallbackAds] = await Promise.all([
+  const [imageSlot, fallbackAds, partnerPicks] = await Promise.all([
     getImageSlot(),
     getFallbackAds(),
+    getPartnerPicks(),
   ]);
 
   const faqs = collectFaqs(post.content);
@@ -740,6 +742,7 @@ export default async function BlogPostPage({
           subcategory={subcategory}
           imageSlot={imageSlot}
           fallbackAds={fallbackAds}
+          partnerPicks={partnerPicks}
         />
       )}
     </>

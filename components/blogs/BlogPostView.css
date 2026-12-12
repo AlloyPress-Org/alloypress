@@ -6949,3 +6949,1737 @@ body.ap-lightbox-open [id*="webpushr"] {
 .ap-lightbox .yarl__slide_image {
   cursor: zoom-out;
 }
+
+/* ==========================================================================
+   ARTICLE PAGE REDESIGN (AlloyPress_article_page_redesign.html)
+   --------------------------------------------------------------------------
+   Appended block. Everything above is untouched; these rules only override
+   what the redesign changes. Breakpoints follow the Build rules board:
+   1200+ desktop, 768-1199 tablet, below 768 phone.
+   ========================================================================== */
+
+/* ---- Colour tokens (used by the new redesign parts only) ---- */
+.single-post {
+  --ap-bg: #FFFFFF;
+  --ap-text: #10161C;
+  --ap-muted: #4F5B57;
+  --ap-line: #E5EBE8;
+  --ap-tint: #EEF8F2;
+  --ap-green: #0F7A3D;
+  --ap-on-green: #FFFFFF;
+  --ap-bar-h: 60px;
+  --ap-progress-h: 3px;
+  --ap-stick-top: 79px;
+}
+
+html[data-theme="dark"] .single-post {
+  --ap-bg: #07110B;
+  --ap-text: #EEF5F0;
+  --ap-muted: #A3B3A9;
+  --ap-line: #22362A;
+  --ap-tint: #102418;
+  --ap-green: #5EE08F;
+  --ap-on-green: #07110B;
+}
+
+/* ---- Header is not sticky on article pages; no floating arrow / bell ---- */
+body:has(.single-post) .site-header {
+  position: relative !important;
+  top: auto !important;
+}
+
+body:has(.single-post) .back-to-top,
+body:has(.single-post) [id^="webpushr-bell"],
+body:has(.single-post) [class*="webpushr-bell"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Shared button style (Contents, Listen, Helpful, Share, Top, ...)
+   ========================================================================== */
+
+.single-post .ap-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  font: 600 14px/1 var(--font-ui, "Sora", sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+
+.single-post .ap-action-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--ap-green);
+}
+
+.single-post .ap-action-btn:hover,
+.single-post .ap-action-btn[aria-pressed="true"],
+.single-post .ap-action-btn[aria-expanded="true"] {
+  border-color: var(--ap-green);
+  background: var(--ap-tint);
+}
+
+.single-post .ap-action-btn:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.single-post .ap-action-btn:focus-visible,
+.single-post .ap-partner-card:focus-visible,
+.single-post .ap-onpage-toggle:focus-visible,
+.single-post .ap-topbar-menu a:focus-visible,
+.single-post .ap-onpage-list a:focus-visible,
+.single-post .ap-related-reads-list a:focus-visible {
+  outline: 2px solid var(--ap-green);
+  outline-offset: 2px;
+}
+
+.single-post .ap-action-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  flex-basis: 14px !important;
+  color: var(--ap-muted) !important;
+}
+
+/* Listen + Share under the author line in the top section */
+.single-post .post-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Paragraph being read aloud */
+.single-post .ap-listening {
+  background: var(--ap-tint);
+  border-radius: 6px;
+  box-shadow: -8px 0 0 var(--ap-tint), 8px 0 0 var(--ap-tint);
+  transition: background-color .2s ease;
+}
+
+/* ==========================================================================
+   Top bar: hidden on load, shows after the top section
+   ========================================================================== */
+
+.single-post .ap-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: calc(var(--ap-bar-h) + var(--ap-progress-h));
+  background: var(--ap-bg);
+  border-bottom: 1px solid var(--ap-line);
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition: transform .2s ease, visibility 0s linear .2s;
+}
+
+.single-post .ap-topbar.is-visible {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform .2s ease, visibility 0s;
+}
+
+.single-post .ap-topbar-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ap-progress-h);
+  background: var(--ap-line);
+}
+
+.single-post .ap-topbar-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ap-green);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.single-post .ap-topbar .ap-topbar-inner {
+  width: 100%;
+  max-width: 1440px;
+  height: var(--ap-bar-h);
+  margin: 0 auto;
+  padding-inline: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.single-post .ap-topbar-title {
+  display: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ap-text);
+  font: 700 15px/1.3 var(--font-ui, "Sora", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.single-post .ap-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.single-post .ap-topbar-contents {
+  position: relative;
+}
+
+.single-post .ap-topbar-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(60vh, 480px);
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-bg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+}
+
+.single-post .ap-topbar-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--ap-text);
+  font: 600 14px/1.4 var(--font-ui, "Sora", sans-serif);
+  text-decoration: none;
+}
+
+.single-post .ap-topbar-menu a:hover {
+  background: var(--ap-tint);
+  color: var(--ap-green);
+}
+
+/* Desktop: bar content sits over the article column, never over the right ad */
+@media (min-width: 1200px) {
+  .single-post .ap-topbar .ap-topbar-inner {
+    padding-left: calc(36px + 230px + 32px);
+    padding-right: calc(36px + 300px + 32px);
+  }
+
+  .single-post .ap-topbar-title {
+    display: block;
+  }
+}
+
+/* Tablet: leave the 160px right column free */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .single-post .ap-topbar .ap-topbar-inner {
+    padding-right: calc(20px + 160px + 32px);
+  }
+}
+
+/* Phone: five equal buttons over the full width */
+@media (max-width: 767px) {
+  .single-post .ap-topbar .ap-topbar-inner {
+    padding-inline: 16px;
+  }
+
+  .single-post .ap-topbar-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 6px;
+  }
+
+  .single-post .ap-topbar-contents,
+  .single-post .ap-topbar-actions .ap-action-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .single-post .ap-topbar-actions .ap-action-btn {
+    padding: 0 6px;
+  }
+}
+
+/* Below 600px: icon over label */
+@media (max-width: 599px) {
+  .single-post .ap-action-btn--bar {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 48px;
+    font-size: 11px;
+  }
+
+  .single-post .ap-action-btn--bar .ap-action-chevron {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .single-post .ap-topbar,
+  .single-post .ap-topbar.is-visible {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Page layout
+   ========================================================================== */
+
+/* Page width and side padding */
+@media (min-width: 1200px) {
+
+  .single-post .post-shell,
+  .single-post .post-breadcrumb {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 36px;
+    box-sizing: border-box;
+  }
+
+  .single-post .post-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 300px;
+    gap: 32px;
+    justify-content: stretch;
+    align-items: start;
+    padding: 56px 0 90px;
+  }
+
+  .single-post .post-content,
+  .single-post .post-content .post-p,
+  .single-post .post-content li {
+    font-size: 17px;
+    line-height: 1.7;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+
+  .single-post .post-shell,
+  .single-post .post-breadcrumb {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 20px;
+    box-sizing: border-box;
+  }
+
+  /* Article plus a 160px right column. Left sidebar hidden. */
+  .single-post .post-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 32px;
+    align-items: start;
+    padding: 32px 0 64px !important;
+  }
+
+  .single-post aside.toc {
+    display: none !important;
+  }
+
+  .single-post .article-column {
+    grid-column: 1;
+    grid-row: 1;
+    order: 0;
+  }
+
+  .single-post .post-layout > .article-sidebar {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 160px !important;
+    max-width: 160px !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    gap: 16px;
+  }
+
+  /* Nothing sticks in the tablet right column; no Related reads box */
+  .single-post .article-sidebar > .ad-card {
+    position: static;
+    display: block;
+    width: 160px;
+    max-width: 160px;
+    overflow: hidden;
+  }
+
+  .single-post .article-sidebar .ad-card.is-fallback .ad-fallback-wrap {
+    max-width: 160px;
+  }
+
+  .single-post .ap-related-reads {
+    display: none;
+  }
+
+  .single-post .post-content,
+  .single-post .post-content .post-p,
+  .single-post .post-content li {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+}
+
+@media (min-width: 768px) {
+
+  .single-post .post-content {
+    max-width: 100%;
+  }
+
+  .single-post .post-content .post-p {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+
+  .single-post .post-shell,
+  .single-post .post-breadcrumb {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 16px;
+    box-sizing: border-box;
+  }
+
+  .single-post .article-sidebar,
+  .single-post aside.toc {
+    display: none !important;
+  }
+
+  .single-post .post-content,
+  .single-post .post-content .post-p,
+  .single-post .post-content li {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+}
+
+/* 1181-1199: left sidebar is gone, so the poster fallback goes back under the takeaways */
+@media (min-width: 1181px) and (max-width: 1199px) {
+  .ap-slot-after-tldr {
+    display: block;
+    margin: 24px 0;
+  }
+
+  .single-post .post-image-slot--mobile {
+    display: block;
+    max-width: 336px;
+    margin: 18px auto 8px;
+  }
+}
+
+/* ==========================================================================
+   Desktop side columns (1200+)
+   ========================================================================== */
+
+@media (min-width: 1200px) {
+
+  /* Left: On this page + Partner picks stick together */
+  .single-post aside.toc {
+    display: block;
+    position: sticky;
+    top: var(--ap-stick-top);
+    align-self: start;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .single-post .toc-card {
+    margin-bottom: 16px;
+  }
+
+  /* Screen too short for both: only On this page sticks */
+  @media (max-height: 759px) {
+    .single-post aside.toc {
+      position: static;
+      align-self: stretch;
+    }
+
+    .single-post aside.toc .toc-card {
+      position: sticky;
+      top: var(--ap-stick-top);
+    }
+  }
+
+  /* Right: Related reads (does not stick), then one ad that sticks */
+  .single-post .post-layout > .article-sidebar {
+    position: static;
+    top: auto;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .single-post .article-sidebar > .ad-card {
+    position: sticky;
+    top: var(--ap-stick-top);
+    align-self: flex-start;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  /* Reserve the ad height so the page does not jump */
+  .single-post .article-sidebar > .ad-card:not(.is-fallback):not([hidden]) {
+    min-height: 600px;
+  }
+
+  @media (max-height: 779px) {
+    .single-post .article-sidebar > .ad-card:not(.is-fallback):not([hidden]) {
+      min-height: 250px;
+    }
+  }
+
+  .single-post .ap-onpage-inline {
+    display: none;
+  }
+
+  .single-post .ap-partner--mobile,
+  .single-post .ap-after-section-2 {
+    display: none;
+  }
+
+  /* Top section: text left, 3:2 image right */
+  .single-post .post-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    gap: 48px;
+  }
+
+  .single-post .hero-image {
+    justify-self: end;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .single-post .hero-image img {
+    aspect-ratio: 3 / 2;
+    height: auto;
+    max-height: none;
+    object-fit: cover;
+  }
+}
+
+/* Left column text list: current section */
+.single-post .toc-header.ap-toc-title {
+  cursor: default;
+}
+
+.single-post .toc-link.is-active {
+  background: var(--ap-tint);
+  color: var(--ap-green);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Related reads (right column)
+   ========================================================================== */
+
+.single-post .ap-related-reads {
+  padding: 16px;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-bg);
+}
+
+.single-post .ap-related-reads-title {
+  margin: 0 0 8px;
+  color: var(--ap-text);
+  font: 800 15px/1.3 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-related-reads-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.single-post .ap-related-reads-list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  color: var(--ap-text);
+  font: 600 14px/1.4 var(--font-ui, "Sora", sans-serif);
+  text-decoration: none;
+}
+
+.single-post .ap-related-reads-list a:hover {
+  color: var(--ap-green);
+}
+
+/* ==========================================================================
+   Partner picks (text cards)
+   ========================================================================== */
+
+.single-post .ap-partner-head {
+  margin: 0 0 10px;
+}
+
+.single-post .ap-partner-title {
+  margin: 0;
+  color: var(--ap-text);
+  font: 800 15px/1.3 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-partner-sub {
+  margin: 2px 0 0;
+  color: var(--ap-muted);
+  font: 500 13px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-partner-list {
+  display: grid;
+  gap: 10px;
+}
+
+.single-post .ap-partner-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+
+.single-post .ap-partner-card:hover,
+.single-post .ap-partner-card:focus-visible {
+  border-color: var(--ap-green);
+}
+
+.single-post .ap-partner-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ap-tint);
+  color: var(--ap-green);
+  font: 800 15px/1 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-partner-logo img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.single-post .ap-partner-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.single-post .ap-partner-name {
+  overflow: hidden;
+  color: var(--ap-text);
+  font: 700 15px/1.3 var(--font-ui, "Sora", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.single-post .ap-partner-body {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ap-muted);
+  font: 500 13px/1.4 var(--font-ui, "Sora", sans-serif);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.single-post .ap-partner-arrow {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-top: 2px;
+  color: var(--ap-muted);
+}
+
+.single-post .ap-partner-card:hover .ap-partner-arrow {
+  color: var(--ap-green);
+}
+
+.single-post .ap-partner-note {
+  margin: 10px 0 0;
+  color: var(--ap-muted);
+  font: 500 12px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+/* Tablet / phone: one card after section 2 */
+.single-post .ap-after-section-2 {
+  margin: 28px 0;
+}
+
+.single-post .ap-partner--mobile .ap-partner-sub--mobile {
+  margin: 0 0 8px;
+}
+
+/* ==========================================================================
+   "On this page" row under the key takeaways (tablet and phone)
+   ========================================================================== */
+
+.single-post .ap-onpage-inline {
+  margin: 20px 0;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-bg);
+  overflow: hidden;
+}
+
+.single-post .ap-onpage-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--ap-tint);
+  color: var(--ap-text);
+  font: 700 14px/1.2 var(--font-ui, "Sora", sans-serif);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.single-post .ap-onpage-toggle span:last-child {
+  color: var(--ap-green);
+}
+
+.single-post .ap-onpage-list {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+
+.single-post .ap-onpage-list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--ap-text);
+  font: 600 14px/1.4 var(--font-ui, "Sora", sans-serif);
+  text-decoration: none;
+}
+
+.single-post .ap-onpage-list a:hover {
+  background: var(--ap-tint);
+  color: var(--ap-green);
+}
+
+/* ==========================================================================
+   Was this useful?
+   ========================================================================== */
+
+.single-post .ap-helpful {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ap-line);
+}
+
+.single-post .ap-helpful-title {
+  margin: 0 0 12px;
+  color: var(--ap-text);
+  font: 800 18px/1.3 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-helpful-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.single-post .ap-helpful-comment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.single-post .ap-helpful-comment input {
+  flex: 1 1 240px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  font: 500 14px/1.2 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-helpful-comment input:focus-visible {
+  outline: 2px solid var(--ap-green);
+  outline-offset: 2px;
+}
+
+.single-post .ap-helpful-thanks {
+  margin: 12px 0 0;
+  color: var(--ap-muted);
+  font: 500 14px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+/* ==========================================================================
+   Newsletter
+   ========================================================================== */
+
+.single-post .ap-newsletter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid var(--ap-line);
+  border-radius: 14px;
+  background: var(--ap-tint);
+}
+
+.single-post .ap-newsletter-copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.single-post .ap-newsletter-title {
+  margin: 0;
+  color: var(--ap-text);
+  font: 800 20px/1.25 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-newsletter-sub {
+  margin: 4px 0 0;
+  color: var(--ap-muted);
+  font: 500 14px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-newsletter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+}
+
+.single-post .ap-newsletter-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  font: 500 14px/1.2 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-newsletter-input:focus-visible {
+  outline: 2px solid var(--ap-green);
+  outline-offset: 2px;
+}
+
+.single-post .ap-newsletter-button {
+  border-color: var(--ap-green);
+  background: var(--ap-green);
+  color: var(--ap-on-green);
+}
+
+.single-post .ap-newsletter-button:hover {
+  background: var(--ap-green);
+  filter: brightness(1.08);
+}
+
+.single-post .ap-newsletter-msg {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--ap-muted);
+  font: 600 13px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-newsletter-msg:empty {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .single-post .ap-newsletter {
+    padding: 20px 16px;
+  }
+
+  .single-post .ap-newsletter-form,
+  .single-post .ap-newsletter-button {
+    width: 100%;
+  }
+}
+
+
+/* ==========================================================================
+   FIXES — Dec 11
+   ========================================================================== */
+
+/* FIX 1: Tablet sidebar ad sticky */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .single-post .post-layout > .article-sidebar {
+    align-self: stretch !important;
+  }
+
+  .single-post .article-sidebar > .ad-card {
+    position: sticky !important;
+    top: var(--ap-stick-top);
+    align-self: flex-start;
+  }
+}
+
+/* FIX 2: Show + / Subscribe -> brand green */
+.single-post,
+html[data-theme="dark"] .single-post,
+html[data-theme="light"] .single-post {
+  --ap-green: var(--brand);
+  --ap-tint: var(--brand-soft);
+  --ap-on-green: var(--background);
+}
+
+.single-post .ap-newsletter-button:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  filter: none;
+}
+
+/* FIX 3: TOC active item style */
+.single-post .toc-link.is-active {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+/* FIX 4: Desktop-la Contents button hide */
+@media (min-width: 1200px) {
+  .single-post .ap-topbar-contents {
+    display: none !important;
+  }
+}
+
+/* FIX 6: Related reads with images */
+.single-post .ap-related-reads-list {
+  gap: 12px;
+}
+
+.single-post .ap-related-reads-list a.ap-related-read {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0;
+}
+
+.single-post .ap-related-read-thumb {
+  display: block;
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--ap-line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.single-post .ap-related-read-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+
+.single-post .ap-related-read:hover .ap-related-read-thumb img {
+  transform: scale(1.05);
+}
+
+.single-post .ap-related-read-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  color: var(--ap-text);
+  font: 600 13.5px/1.4 var(--font-ui, "Sora", sans-serif);
+  transition: color .15s ease;
+}
+
+.single-post .ap-related-read:hover .ap-related-read-title {
+  color: var(--ap-green);
+}
+
+
+/* FIX: Tablet badge banner - badge | text | button ore line-la */
+@media (min-width: 821px) and (max-width: 1199px) {
+  .single-post .badge-banner {
+    flex-wrap: nowrap;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .single-post .badge-banner-badge {
+    flex: 0 0 auto;
+  }
+
+  .single-post .badge-banner-image {
+    width: 150px;
+  }
+
+  .single-post .badge-banner-text {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 13.5px;
+  }
+
+  .single-post .badge-banner-button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+}
+
+
+/* ==========================================================================
+   TABLET HERO FIX (768-1199px): single column, image below text
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .single-post .post-hero {
+    padding: 32px 0 40px;
+  }
+
+  .single-post .post-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .single-post .post-hero-copy {
+    width: 100%;
+  }
+
+  .single-post .post-title {
+    max-width: 100%;
+    font-size: clamp(34px, 4.6vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .single-post .post-excerpt {
+    max-width: 680px;
+    margin-top: 16px;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  /* Meta row: one clean line, no dangling dividers */
+  .single-post .post-meta-row {
+    gap: 8px 20px;
+    margin-top: 22px;
+  }
+
+  .single-post .post-meta-divider {
+    display: none;
+  }
+
+  .single-post .post-meta-item,
+  .single-post .post-author-link {
+    font-size: 13px;
+  }
+
+  .single-post .post-hero-actions {
+    margin-top: 20px;
+  }
+
+  /* Image: full width under the text, correct 3:2 ratio */
+  .single-post .hero-image {
+    justify-self: stretch;
+    width: 100%;
+    max-width: 720px;
+    margin: 0;
+    border-radius: 14px;
+  }
+
+  .single-post .hero-image img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+}
+
+
+/* ==========================================================================
+   Related reads card: same style as the TOC card
+   ========================================================================== */
+
+.single-post .ap-related-reads {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .05);
+}
+
+.single-post .ap-related-reads-title {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font: 800 var(--text-xs, 12px)/1.2 var(--font-ui, "Sora", sans-serif);
+  letter-spacing: .01em;
+}
+
+.single-post .ap-related-reads-list {
+  gap: 0;
+  padding: 6px 12px 10px;
+}
+
+.single-post .ap-related-reads-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.single-post .ap-related-reads-list a.ap-related-read {
+  padding: 10px 0;
+}
+
+.single-post .ap-related-read:hover .ap-related-read-title {
+  color: var(--brand);
+}
+
+/* Related reads card: solid white body (dark mode keeps the dark surface) */
+.single-post .ap-related-reads {
+  background: #ffffff;
+}
+
+html[data-theme="dark"] .single-post .ap-related-reads {
+  background: var(--surface-elevated);
+}
+
+
+
+/* ==========================================================================
+   Partner picks: sticky with On this page, all picks, "Try now" link
+   ========================================================================== */
+
+@media (min-width: 1200px) {
+
+  /* Whole left column sticks. On this page list shrinks to leave room. */
+  .single-post aside.toc {
+    position: sticky;
+    top: var(--ap-stick-top);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - var(--ap-stick-top) - 16px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .single-post aside.toc .toc-card {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-bottom: 16px;
+  }
+
+  .single-post aside.toc .toc-card .toc-list {
+    flex: 1 1 auto;
+    min-height: 96px;
+    max-height: 250px !important;
+    overflow-y: auto !important;
+  }
+
+  .single-post aside.toc .ap-partner {
+    flex: 0 0 auto;
+  }
+}
+
+.single-post .ap-partner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  margin-top: 6px;
+  color: var(--ap-green);
+  font: 700 13px/1 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-partner-cta svg {
+  width: 14px;
+  height: 14px;
+  transition: transform .15s ease;
+}
+
+.single-post .ap-partner-card:hover .ap-partner-cta svg,
+.single-post .ap-partner-card:focus-visible .ap-partner-cta svg {
+  transform: translate(2px, -2px);
+}
+
+
+/* ==========================================================================
+   Desktop left column: compact Partner picks, TOC keeps a usable height
+   ========================================================================== */
+
+@media (min-width: 1200px) {
+
+  /* TOC: never shrinks below ~5 items (was 96px) */
+  .single-post aside.toc .toc-card .toc-list {
+    min-height: 190px;
+  }
+
+  .single-post aside.toc .toc-card {
+    margin-bottom: 12px;
+  }
+
+  /* Partner picks: tighter header, cards, note */
+  .single-post .ap-partner--desktop .ap-partner-head {
+    margin-bottom: 8px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-title {
+    font-size: 14px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-sub {
+    margin-top: 1px;
+    font-size: 12px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-list {
+    gap: 8px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-card {
+    gap: 10px;
+    min-height: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-logo {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    border-radius: 7px;
+    font-size: 13px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-logo img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-text {
+    gap: 1px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-name {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-body {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-cta {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-cta svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .single-post .ap-partner--desktop .ap-partner-note {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+
+/* Closed mobile menu must not add height below the footer */
+body:has(.single-post) .mobile-nav[aria-hidden="true"] {
+  position: fixed !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+
+/* ==========================================================================
+   Newsletter (same flow as the home page: email -> topics -> join)
+   ========================================================================== */
+
+.single-post .ap-newsletter.is-open .ap-newsletter-form {
+  flex: 1 1 100%;
+}
+
+.single-post .ap-newsletter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.single-post .ap-newsletter.is-open .ap-newsletter-row {
+  justify-content: stretch;
+}
+
+.single-post .ap-newsletter-row .ap-newsletter-input {
+  flex: 1 1 240px;
+}
+
+.single-post .ap-newsletter-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Topics: slide down when the email is valid */
+.single-post .ap-newsletter-interests {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .25s ease, opacity .25s ease;
+}
+
+.single-post .ap-newsletter-interests.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+
+.single-post .ap-newsletter-interests-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.single-post .ap-newsletter-interests-label {
+  margin: 0 0 10px;
+  color: var(--ap-muted);
+  font: 600 13px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-newsletter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.single-post .ap-newsletter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ap-line);
+  border-radius: 999px;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  font: 600 13px/1 var(--font-ui, "Sora", sans-serif);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+
+.single-post .ap-newsletter-chip:hover {
+  border-color: var(--ap-green);
+}
+
+.single-post .ap-newsletter-chip.is-selected {
+  border-color: var(--ap-green);
+  background: var(--ap-tint);
+  color: var(--ap-green);
+}
+
+.single-post .ap-newsletter-chip:focus-visible {
+  outline: 2px solid var(--ap-green);
+  outline-offset: 2px;
+}
+
+.single-post .ap-newsletter-error {
+  margin: 10px 0 0;
+  color: #c62828;
+  font: 600 13px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+html[data-theme="dark"] .single-post .ap-newsletter-error {
+  color: #ff8a80;
+}
+
+/* Success */
+.single-post .ap-newsletter-success {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 280px;
+}
+
+.single-post .ap-newsletter-check {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  background: var(--ap-green);
+  color: var(--ap-on-green);
+  font-weight: 800;
+}
+
+.single-post .ap-newsletter-success strong {
+  display: block;
+  color: var(--ap-text);
+  font: 800 16px/1.3 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-newsletter-success p {
+  margin: 2px 0 0;
+  color: var(--ap-muted);
+  font: 500 14px/1.4 var(--font-ui, "Sora", sans-serif);
+}
+
+@media (max-width: 767px) {
+  .single-post .ap-newsletter-row {
+    justify-content: stretch;
+  }
+
+  .single-post .ap-newsletter-row .ap-newsletter-button {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* Newsletter: email input and Subscribe button on the same line */
+.single-post .ap-newsletter-form {
+  display: block;
+}
+
+.single-post .ap-newsletter-row {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.single-post .ap-newsletter.is-open .ap-newsletter-row .ap-newsletter-input {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.single-post .ap-newsletter-row .ap-newsletter-button {
+  flex: 0 0 auto;
+}
+
+/* Phone: stack, button full width */
+@media (max-width: 767px) {
+  .single-post .ap-newsletter-row {
+    flex-wrap: wrap;
+  }
+
+  .single-post .ap-newsletter-row .ap-newsletter-input {
+    flex: 1 1 100%;
+  }
+
+  .single-post .ap-newsletter-row .ap-newsletter-button {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* ==========================================================================
+   Read aloud: selection popup + speed button
+   ========================================================================== */
+
+.single-post .ap-speed-btn {
+  min-width: 56px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* Top bar: speed shows only while reading, and only where there is room */
+.single-post .ap-speed-btn--bar {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .single-post .ap-speed-btn--bar {
+    display: inline-flex;
+  }
+}
+
+.single-post .ap-readaloud {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  transform: translateX(-50%);
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+}
+
+.single-post .ap-readaloud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ap-text);
+  font: 700 14px/1 var(--font-ui, "Sora", sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.single-post .ap-readaloud-btn svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ap-green);
+}
+
+.single-post .ap-readaloud-btn:hover,
+.single-post .ap-readaloud-btn:focus-visible {
+  background: var(--ap-tint);
+  outline: none;
+}
+
+.single-post .ap-readaloud-speed {
+  min-width: 52px;
+  min-height: 44px;
+  margin-left: 2px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--ap-line);
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: var(--ap-muted);
+  font: 700 13px/1 var(--font-ui, "Sora", sans-serif);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.single-post .ap-readaloud-speed:hover,
+.single-post .ap-readaloud-speed:focus-visible {
+  background: var(--ap-tint);
+  color: var(--ap-green);
+  outline: none;
+}
+
+
+/* ==========================================================================
+   Reading speed dropdown
+   (paste at the END of BlogPostView.css)
+   ========================================================================== */
+
+.single-post .ap-speed {
+  position: relative;
+  display: inline-flex;
+}
+
+.single-post .ap-speed-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  font: 600 13px/1 var(--font-ui, "Sora", sans-serif);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.single-post .ap-speed-trigger svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ap-muted);
+}
+
+.single-post .ap-speed-trigger:hover,
+.single-post .ap-speed-trigger[aria-expanded="true"] {
+  border-color: var(--ap-green);
+  background: var(--ap-tint);
+}
+
+.single-post .ap-speed-trigger:focus-visible {
+  outline: 2px solid var(--ap-green);
+  outline-offset: 2px;
+}
+
+/* Inside the Read aloud popup: flat, sits next to the button */
+.single-post .ap-speed--popup .ap-speed-trigger {
+  margin-left: 2px;
+  border: 0;
+  border-left: 1px solid var(--ap-line);
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: var(--ap-muted);
+}
+
+.single-post .ap-speed--popup .ap-speed-trigger:hover,
+.single-post .ap-speed--popup .ap-speed-trigger[aria-expanded="true"] {
+  background: var(--ap-tint);
+  color: var(--ap-green);
+}
+
+/* Top bar: only on desktop, only while reading */
+.single-post .ap-speed--bar {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .single-post .ap-speed--bar {
+    display: inline-flex;
+  }
+}
+
+.single-post .ap-speed-menu {
+  position: absolute;
+  left: 0;
+  z-index: 90;
+  min-width: 150px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-bg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .2);
+}
+
+.single-post .ap-speed-menu--down {
+  top: calc(100% + 8px);
+}
+
+.single-post .ap-speed-menu--up {
+  bottom: calc(100% + 8px);
+}
+
+.single-post .ap-speed--popup .ap-speed-menu {
+  left: auto;
+  right: 0;
+}
+
+.single-post .ap-speed-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ap-text);
+  font: 600 14px/1 var(--font-ui, "Sora", sans-serif);
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.single-post .ap-speed-menu button small {
+  color: var(--ap-muted);
+  font: 500 12px/1 var(--font-ui, "Sora", sans-serif);
+}
+
+.single-post .ap-speed-menu button:hover,
+.single-post .ap-speed-menu button:focus-visible {
+  background: var(--ap-tint);
+  outline: none;
+}
+
+.single-post .ap-speed-menu button.is-selected {
+  color: var(--ap-green);
+}
+
+.single-post .ap-speed-menu button.is-selected::after {
+  content: "✓";
+  font-weight: 800;
+}
