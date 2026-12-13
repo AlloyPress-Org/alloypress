@@ -4238,15 +4238,6 @@ export default function BlogPostView({
                       href="/author/alloypress"
                       className="post-author-link"
                     >
-                      <span className="author-dot">
-                        <Image
-                          src="/ap-icons.png"
-                          alt="AlloyPress"
-                          width={32}
-                          height={32}
-                        />
-                      </span>
-
                       <span>By AlloyPress Team</span>
                     </Link>
 
