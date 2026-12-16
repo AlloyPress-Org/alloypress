@@ -6944,11 +6944,12 @@ body.ap-lightbox-open [id*="webpushr"] {
   cursor: pointer;
 }
 
-/* Lightbox open: click panna close aagum */
+/* Lightbox open: click panna close aagum 
 .ap-lightbox .yarl__slide,
 .ap-lightbox .yarl__slide_image {
   cursor: zoom-out;
 }
+*/
 
 /* ==========================================================================
    ARTICLE PAGE REDESIGN (AlloyPress_article_page_redesign.html)
@@ -8682,4 +8683,21 @@ html[data-theme="dark"] .single-post .ap-newsletter-error {
 .single-post .ap-speed-menu button.is-selected::after {
   content: "✓";
   font-weight: 800;
+}
+
+
+/* Heading spacing fix */
+.single-post .post-content .post-h2 {
+  margin-top: 40px;
+  margin-bottom: 14px;
+}
+
+.single-post .post-content .post-h3 {
+  margin-top: 28px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 767px) {
+  .single-post .post-content .post-h2 { margin-top: 30px; }
+  .single-post .post-content .post-h3 { margin-top: 22px; }
 }

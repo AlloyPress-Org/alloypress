@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
@@ -345,6 +347,7 @@ export default function CaseConverter() {
     const a = document.createElement("a");
     a.href = url;
     a.download = "alloypress-converted.txt";
+    trackToolEvent("case-converter", "txt");
     document.body.appendChild(a);
     a.click();
     a.remove();

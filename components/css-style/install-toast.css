@@ -1,0 +1,70 @@
+/* Install banner on /tools pages. Global tokens only. Prefix: ap-it */
+.ap-it {
+  position: fixed; z-index: 110; left: 50%; /* above .site-header (z-index 100) */
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  width: min(420px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-ui);
+  transform: translate(-50%, -140%);
+  opacity: 0; visibility: hidden;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, visibility 0s linear .35s;
+}
+.ap-it[data-open="true"] {
+  transform: translate(-50%, 0);
+  opacity: 1; visibility: visible;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, visibility 0s;
+}
+
+.ap-it-icon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 10px; }
+.ap-it-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; }
+.ap-it-text strong { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.ap-it-text span { font-size: 12.5px; color: var(--text-secondary); }
+
+.ap-it-btn {
+  flex: 0 0 auto; min-height: 36px; padding: 0 16px; cursor: pointer;
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--brand); color: #fff;
+  font: inherit; font-size: 13px; font-weight: 700;
+  transition: filter .15s ease, transform .15s ease;
+}
+.ap-it-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.ap-it-x {
+  flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary);
+  transition: background-color .15s ease, color .15s ease;
+}
+.ap-it-x:hover { background: var(--brand-soft); color: var(--text-primary); }
+
+.ap-it-btn:focus-visible,
+.ap-it-x:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* title: one line always; very narrow phones get the short name */
+.ap-it-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-it-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-it-short { display: none; }
+
+/* phones: compact single row */
+@media (max-width: 480px) {
+  .ap-it { top: calc(env(safe-area-inset-top, 0px) + 8px); width: calc(100vw - 16px); gap: 10px; padding: 8px 8px 8px 10px; }
+  .ap-it-icon { flex-basis: 36px; width: 36px; height: 36px; border-radius: 9px; }
+  .ap-it-text strong { font-size: 13.5px; }
+  .ap-it-text span { font-size: 12px; }
+  .ap-it-btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .ap-it-x { width: 28px; height: 28px; }
+}
+@media (max-width: 359px) {
+  .ap-it { gap: 8px; }
+  .ap-it-full { display: none; }
+  .ap-it-short { display: inline; }
+  .ap-it-btn { padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-it, .ap-it[data-open="true"] { transition: opacity .2s ease, visibility 0s; transform: translate(-50%, 0); }
+}

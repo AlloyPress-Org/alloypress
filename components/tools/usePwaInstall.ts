@@ -2,6 +2,8 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -21,6 +23,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     deferred = null;
     emit();
+    // Which tool page the app was installed from (/tools/<slug>), else the hub
+    const m = location.pathname.match(/^\/tools\/([a-z0-9-]+)/);
+    trackToolEvent(m ? m[1] : "tools-hub", "pwa", "install");
   });
 }
 

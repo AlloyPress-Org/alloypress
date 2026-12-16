@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
@@ -122,6 +124,7 @@ export default function WordCounter() {
     const a = document.createElement("a");
     a.href = url;
     a.download = "alloypress-text.txt";
+    trackToolEvent("word-counter", "txt");
     a.click();
     URL.revokeObjectURL(url);
   };

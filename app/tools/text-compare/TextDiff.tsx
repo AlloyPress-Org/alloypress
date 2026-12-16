@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -322,6 +324,7 @@ export default function TextDiff() {
         const el = document.createElement("a");
         el.href = url;
         el.download = "alloypress-diff.txt";
+        trackToolEvent("text-compare", "txt");
         el.click();
         URL.revokeObjectURL(url);
     };

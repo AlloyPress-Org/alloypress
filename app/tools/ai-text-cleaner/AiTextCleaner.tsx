@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import Link from "next/link";
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -266,6 +268,7 @@ export default function AiTextCleaner() {
     const a = document.createElement("a");
     a.href = url;
     a.download = "alloypress-cleaned-text.txt";
+    trackToolEvent("ai-text-cleaner", "txt");
     a.click();
     URL.revokeObjectURL(url);
   };

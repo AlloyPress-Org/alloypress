@@ -1,30 +1,30 @@
 {
   "ai-text-cleaner": {
-    "hash": "d85dd4a5a536a194d102002ee03958908312d4fa",
-    "updatedAt": "2026-11-18T11:20:48.438Z"
+    "hash": "d4bf9e28b62b5c4a3cef2586e36e4e721d162045",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   },
   "case-converter": {
-    "hash": "782ef79494bc919ea07a1a47f93089dde6f77bbd",
-    "updatedAt": "2026-11-18T08:18:37.566Z"
+    "hash": "03751e8d424f6664bf5f1c9a574fbf20c4738fc7",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   },
   "markdown-to-pdf": {
-    "hash": "ef9024e110dc5dec67254c35a23d77252215b754",
-    "updatedAt": "2026-11-23T11:54:56.118Z"
+    "hash": "44c9d6be70a7d02e2895cfba234c6b3a0dfd6417",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   },
   "markdown-viewer": {
-    "hash": "e29b67d2a2ae60927063910da8fe9d43c1022af2",
-    "updatedAt": "2026-11-21T11:50:53.590Z"
+    "hash": "85bc9c4ae0d1a2d26edeb092ba4c13d6bedc5939",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   },
   "pdf-to-markdown": {
-    "hash": "1be88ac0a3d2afe71413669b924c2c4713574857",
-    "updatedAt": "2026-11-23T11:54:56.118Z"
+    "hash": "244ef58369a8c14230c110cb070b5f9af029d34d",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   },
   "text-compare": {
-    "hash": "433d7e42caa7d59f58a0841d3c7a01a124763ffb",
-    "updatedAt": "2026-11-18T11:20:48.438Z"
+    "hash": "620751ea8902e1c1a17e68df483574616e2dea0f",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   },
   "word-counter": {
-    "hash": "54f77a07ffe0571a753b0411450a9de778f23fb3",
-    "updatedAt": "2026-11-21T11:50:53.590Z"
+    "hash": "19764a4b707dfe33ffc6ea39b750be861f29b286",
+    "updatedAt": "2026-12-16T07:11:18.447Z"
   }
 }

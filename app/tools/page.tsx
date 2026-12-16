@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "@/components/css-style/tools.css";
 import AdSenseInArticle from "@/components/ads/AdSenseInArticle";
-import ToolsGrid from "@/components/tools/ToolsGrid";
+import AppHome from "@/components/tools/hub/AppHome";
+import HubWebHome from "@/components/tools/hub/HubWebHome";
+import "@/components/css-style/tools-hub-web.css";
 
 import { hubIsPublic, hubTools } from "@/lib/tools/registry";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -21,25 +23,34 @@ const AD_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL_2;
 export default function ToolsHub() {
   const tools = hubTools();
   return (
-    <div className="tl-page">
-      <header className="tl-hero">
-        <h1 className="tl-h1">Fast and Free<span className="tl-accent"> Online Tools</span></h1>
-        <p className="tl-lead">Simple tools for text, AI, files and photos. Free, no sign-up. Your text and files stay on your device.</p>
-        <FeedbackButton name="AlloyPress Tools" />
-      </header>
-      <div className="tl-body">
-        <ToolsGrid tools={tools} />
-        <aside className="tl-ad" aria-label="Advertisement">
-          {AD_SLOT ? (
-            <AdSenseInArticle slot={AD_SLOT} />
-          ) : process.env.NODE_ENV !== "production" ? (
-            <>
-              <span className="tl-ad-label">Advertisement</span>
-              <div className="tl-ad-box">Ad slot</div>
-            </>
-          ) : null}
-        </aside>
-      </div>
-    </div>
+    <>
+      {/* Installed app only: native-style home. Hidden on the website (see app-home.css). */}
+      <AppHome
+        tools={tools.map((t) => ({
+          slug: t.slug,
+          name: t.name,
+          desc: t.shortDescription,
+          live: t.status === "live",
+        }))}
+      />
+
+      {/* Website hub: same look as the app home, minus sidebar / search / bottom buttons (hidden inside the installed app) */}
+      <HubWebHome
+        tools={tools}
+        feedback={<FeedbackButton name="AlloyPress Tools" />}
+        ad={
+          <aside className="tl-ad" aria-label="Advertisement">
+            {AD_SLOT ? (
+              <AdSenseInArticle slot={AD_SLOT} />
+            ) : process.env.NODE_ENV !== "production" ? (
+              <>
+                <span className="tl-ad-label">Advertisement</span>
+                <div className="tl-ad-box">Ad slot</div>
+              </>
+            ) : null}
+          </aside>
+        }
+      />
+    </>
   );
 }

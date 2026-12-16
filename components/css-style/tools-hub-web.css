@@ -1,0 +1,30 @@
+/* =========================================================
+   Website /tools hub: the new look (same hero + cards as the installed app).
+   Hero + card classes (aph-*) come from app-home.css; this file only adds the page wrapper.
+   Navbar, Feedback tab, ad slot and footer are untouched.
+   ========================================================= */
+
+.thw { position: relative; overflow-x: clip; }
+.thw .aph-hero-bg { z-index: 0; }
+.thw-inner { position: relative; z-index: 1; width: var(--tl-w); margin-inline: auto; padding: 34px 0 8px; }
+
+/* card title is an <h3> here (heading order for SEO), styled like the app's card title */
+.thw .aph-text h3 {
+  margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* on narrow screens the green glow spans the full width, so its edge never shows as a vertical line */
+@media (max-width: 900px) { .thw .aph-hero-bg { width: 100%; } }
+
+/* 3 columns on desktop (the app uses auto-fill) */
+.thw .aph-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .thw .aph-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .thw-inner { padding-top: 20px; }
+  .thw .aph-grid { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* ad: previous spacing, just closer to the cards */
+.thw .tl-body.thw-ad { padding: 44px 0 24px; gap: 0; }
+@media (max-width: 767px) { .thw .tl-body.thw-ad { padding-top: 32px; } }

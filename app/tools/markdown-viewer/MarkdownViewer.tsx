@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { readFileText } from "@/lib/tools/fileText";
@@ -384,12 +386,14 @@ export default function MarkdownViewer() {
 
     const downloadHtml = () => {
         if (!engine) return;
+        trackToolEvent("markdown-viewer", "html");
         save(`${base}.html`, engine.buildHtmlDocument(renderedHtml(), title), "text/html;charset=utf-8");
     };
 
     /** Prints only the rendered document (in a hidden frame), so no site elements end up in the PDF. */
     const downloadPdf = () => {
         if (!engine) return;
+        trackToolEvent("markdown-viewer", "pdf");
         const frame = document.createElement("iframe");
         frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
         frame.srcdoc = engine.buildHtmlDocument(renderedHtml(), title);

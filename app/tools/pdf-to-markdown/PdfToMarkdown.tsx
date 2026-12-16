@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import "../markdown-viewer/markdown-viewer.css"; // shared box, toolbar and preview styles
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -205,6 +207,7 @@ export default function PdfToMarkdown() {
         const a = document.createElement("a");
         a.href = url;
         a.download = `${base}.md`;
+        trackToolEvent("pdf-to-markdown", "md");
         document.body.appendChild(a);
         a.click();
         a.remove();

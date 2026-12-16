@@ -1,6 +1,5 @@
-/** Which manifest belongs to which page. Shared by ManifestLink and the install hook. */
+export const TOOLS_MANIFEST = "/tools.webmanifest";
+
 export function manifestPathFor(pathname: string): string | null {
-  const parts = pathname.split("/").filter(Boolean);
-  if (parts[0] !== "tools") return null;
-  return parts[1] ? `/manifests/tools/${parts[1]}.webmanifest` : "/tools.webmanifest";
+  return pathname.split("/").filter(Boolean)[0] === "tools" ? TOOLS_MANIFEST : null;
 }

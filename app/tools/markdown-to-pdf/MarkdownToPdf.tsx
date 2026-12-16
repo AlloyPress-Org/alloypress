@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolEvent } from "@/lib/tools/track";
+
 import "../markdown-viewer/markdown-viewer.css";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -659,6 +661,7 @@ export default function MarkdownToPdf() {
                 gi = gj + 1;
             }
             pdf.save(`${outName}.pdf`);
+            trackToolEvent("markdown-to-pdf", "pdf");
         } catch (e) {
             setMsg({ ok: false, text: e instanceof UserError ? e.message : "Could not create the PDF. Try Print, or a shorter document." });
         } finally {
@@ -669,6 +672,7 @@ export default function MarkdownToPdf() {
 
     const printPdf = () => {
         if (!engine || !html) return;
+        trackToolEvent("markdown-to-pdf", "print");
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-same-origin allow-modals");
         frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
@@ -685,6 +689,7 @@ export default function MarkdownToPdf() {
 
     const downloadHtml = () => {
         if (!engine) return;
+        trackToolEvent("markdown-to-pdf", "html");
         save(`${outName}.html`, engine.buildPdfDocument(renderedHtml(), title, opts), "text/html;charset=utf-8");
     };
 
