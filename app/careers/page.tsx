@@ -18,12 +18,14 @@ type Job = {
   title: string;
   summary: string;
   skills: string[];
+  allSkills: string[];
   experience: string;
   employmentType: string;
   workMode: string;
   pay?: string;
   intro: string;
   beforeYouApply: string;
+  task?: string;
   responsibilities: Responsibility[];
   mustHave: string[];
   goodToHave: string[];
@@ -41,6 +43,7 @@ type PageProps = {
    ------------------------------------------------------------------------- */
 
 const CONTACT_EMAIL = "contact@alloypress.com";
+const HIRING_NOTE = "Hiring now: people who live in Tamil Nadu, India.";
 
 const jobs: Job[] = [
   {
@@ -54,9 +57,31 @@ const jobs: Job[] = [
       "Writing for a global audience",
       "AI tool testing",
     ],
+    allSkills: [
+      "SEO and keyword research",
+      "Search intent",
+      "On-page SEO",
+      "Internal linking",
+      "Topic research",
+      "Fact-checking",
+      "Explaining technical topics simply",
+      "Writing for a global audience",
+      "Tone matching",
+      "Headlines and hooks",
+      "Editing and proofreading",
+      "AI tool testing",
+      "Prompting",
+      "Using AI responsibly",
+      "Screenshots and basic image editing",
+      "Google Search Console",
+      "Google Analytics 4",
+      "Refreshing older content",
+      "Publishing in a CMS",
+      "Meeting deadlines",
+    ],
     experience: "1+ year of content writing",
     employmentType: "Full-time",
-    workMode: "Remote, hybrid or office",
+    workMode: "Remote, hybrid or office, in Tamil Nadu",
     intro:
       "You will use AI tools yourself, judge what they produce, and turn that into clear, honest content that helps readers around the world.",
     beforeYouApply:
@@ -86,23 +111,26 @@ const jobs: Job[] = [
     ],
     mustHave: [
       "Clear, natural written English that readers in any country can follow",
+      "Good working knowledge of SEO: keyword research, search intent and on-page SEO",
       "The ability to understand an audience and match your tone to it",
-      "Good working knowledge of SEO, keyword research and search intent",
-      "Strong research and fact-checking habits",
+      "Strong research and fact-checking habits, with reliable sources",
       "The skill to explain technical things simply",
       "Strong headlines and openings that draw readers in without overpromising",
       "Original work, with careful editing and attention to detail",
+      "Ability to read Google Search Console and Google Analytics and act on what they show",
       "Real curiosity about AI: you try new tools and keep learning how they work",
       "Using AI as a helper while checking every claim and rewriting in your own words",
       "Meeting deadlines and acting on feedback",
     ],
     goodToHave: [
       "Experience with Ahrefs, Semrush, Ubersuggest or a similar SEO tool",
-      "Experience publishing in a CMS",
+      "Experience publishing in a CMS such as WordPress",
       "Basic image editing for screenshots and featured images",
       "Published work in AI, SaaS or technology",
       "Experience writing for an international audience",
       "Planning related articles as a topic cluster",
+      "A basic idea of how AI tools and language models work",
+      "Making simple comparison tables and charts",
     ],
     questions: [
       {
@@ -125,6 +153,7 @@ const jobs: Job[] = [
           "Semrush",
           "Ubersuggest",
           "WordPress or another CMS",
+          "Other",
         ],
       },
       {
@@ -154,63 +183,118 @@ const jobs: Job[] = [
     status: "open",
     title: "Social Media Manager and Content Creator",
     summary:
-      "Run our social channels end to end, with videos and posts that teach people something useful.",
+      "Shoot, edit and post videos and posts that teach our audience something useful, with our guidance.",
     skills: [
-      "YouTube videos and Shorts",
-      "Instagram, X, LinkedIn, Pinterest",
-      "Content planning and analytics",
+      "On-camera and video editing",
+      "AI tool testing",
+      "YouTube, Instagram, LinkedIn, X",
     ],
-    experience: "1+ year creating or managing social media",
+    allSkills: [
+      "Video shooting",
+      "On-camera presenting",
+      "Scriptwriting",
+      "Video editing",
+      "AI video tools",
+      "Thumbnails and graphics",
+      "Hooks and captions",
+      "YouTube long-form videos",
+      "Shorts and Reels",
+      "YouTube",
+      "Instagram",
+      "LinkedIn",
+      "X",
+      "Pinterest",
+      "Image, text and carousel posts",
+      "Content calendar",
+      "Community management",
+      "Platform analytics",
+      "Repurposing website content",
+      "AI tool testing",
+      "Following guidance and feedback",
+      "Posting consistently",
+    ],
+    experience: "Proven video editing, on-camera and posting experience",
     employmentType: "Full-time",
-    workMode: "Remote, hybrid or office",
+    workMode: "Remote, hybrid or office, in Tamil Nadu",
     intro:
-      "You will own AlloyPress on social media, from research to results. The aim is simple: give followers something useful, whether that is learning a skill, solving a problem, saving time, earning money, finding a job or getting a task done.",
+      "You will run AlloyPress on social media: test AI tools and their new features, then shoot, edit and post content that helps our followers learn, solve problems, save time, earn money or get things done. We set the direction and review your work. You bring the energy to create and post regularly.",
     beforeYouApply:
       "Spend some time on our website and social channels, so you know what we cover and who we are trying to help.",
+    task: "If you are shortlisted, you will test one AI tool and post a short video about it. The task is unpaid and we never use it in our own work.",
     responsibilities: [
       {
         heading: "Create",
         items: [
-          "Test AI tools and show the results in videos, demos, carousels and threads",
-          "Plan, script, record and edit full-length YouTube videos",
-          "Make Shorts and Reels, including ones that lead viewers to the full video",
-          "Turn our website content into posts made for each platform",
-          "Create original content just for our followers and subscribers",
-          "Design thumbnails, graphics and Pinterest pins",
+          "Test AI tools and the new features of popular AI tools, and show what you find",
+          "Shoot, present and edit videos, full-length for YouTube and short for Shorts and Reels",
+          "Use AI tools in your editing where they help",
+          "Create image posts, text posts, carousels and threads",
+          "Turn our website content into posts made for each platform, and create original content just for followers",
+          "Design thumbnails and graphics",
         ],
       },
       {
         heading: "Manage and grow",
         items: [
-          "Manage YouTube, Instagram, X, LinkedIn, Pinterest and any new channel worth trying",
-          "Research trends, audiences and competitors",
-          "Keep a content calendar and publish on schedule",
+          "Publish on YouTube, Instagram, LinkedIn, X and other popular platforms",
+          "Work from our content direction, and share ideas of your own",
+          "Keep a posting schedule and publish consistently",
           "Reply to comments and messages, and build a community",
-          "Report what is working each month and change the plan to match",
+          "Check what works on each platform and report it, so we can improve together",
         ],
       },
     ],
     mustHave: [
-      "Experience running a social account, for a brand or for yourself",
-      "Ability to make and edit videos, both short and longer ones",
-      "A habit of asking what the viewer gains from each post",
-      "Clear spoken or written English, with a good feel for hooks and captions",
-      "Interest in testing AI tools and keeping up with AI",
-      "Comfort reading platform analytics and acting on them",
+      "Prior experience editing videos with video editing tools",
+      "Experience editing or creating videos with AI tools",
+      "Experience shooting video and being on camera",
+      "Experience posting on social media, whether for a brand or your own accounts",
+      "Good knowledge of how YouTube, Instagram, LinkedIn, X and other popular platforms work, and what each audience expects",
+      "Real interest in testing new AI tools and the latest features of popular ones",
+      "A personal drive to create and post regularly, and to educate and give value to the audience",
+      "Clear spoken English, and the ability to write scripts, hooks and captions",
+      "Ability to read platform analytics and act on them",
+      "Openness to guidance and feedback, and reliability in keeping to a posting schedule",
     ],
     goodToHave: [
-      "Being comfortable on camera or doing voice-over",
-      "CapCut, Premiere Pro, DaVinci Resolve, Canva or Figma",
-      "Experience growing a YouTube channel",
+      "Experience growing a YouTube channel or another account",
+      "Voice-over experience",
+      "Designing in Canva or Figma",
       "Knowledge of YouTube and Pinterest SEO",
+      "Making image posts, carousels and text posts",
+      "Experience replying to comments and building a community",
     ],
     questions: [
       {
-        name: "portfolio",
-        label: "Portfolio or best work (link)",
+        name: "editedVideo",
+        label: "A video you edited (link)",
         type: "url",
         required: true,
-        hint: "A drive folder, website, channel or playlist.",
+        hint: "A published video, or a private link we can open.",
+      },
+      {
+        name: "cameraVideo",
+        label: "A video where you are on camera (link)",
+        type: "url",
+        required: true,
+      },
+      {
+        name: "aiVideo",
+        label: "A video you made or edited with AI tools (link)",
+        type: "url",
+        required: true,
+      },
+      {
+        name: "aiEditing",
+        label: "Which AI tools have you used for video, and for what?",
+        type: "textarea",
+        required: true,
+      },
+      {
+        name: "tools",
+        label: "Video editing and design tools you use",
+        type: "text",
+        required: true,
       },
       {
         name: "accounts",
@@ -221,22 +305,19 @@ const jobs: Job[] = [
       },
       {
         name: "platforms",
-        label: "Platforms you have managed",
+        label: "Platforms you have posted on",
         type: "checks",
-        options: ["YouTube", "Instagram", "X", "LinkedIn", "Pinterest", "Other"],
-      },
-      {
-        name: "tools",
-        label: "Video and design tools you use",
-        type: "text",
-        required: true,
-      },
-      {
-        name: "onCamera",
-        label: "Are you comfortable on camera or doing voice-over?",
-        type: "select",
-        required: true,
-        options: ["Both", "On camera only", "Voice-over only", "Neither"],
+        options: [
+          "YouTube",
+          "Instagram",
+          "LinkedIn",
+          "X",
+          "Facebook",
+          "Pinterest",
+          "TikTok",
+          "Threads",
+          "Other",
+        ],
       },
       {
         name: "growth",
@@ -247,7 +328,7 @@ const jobs: Job[] = [
       {
         name: "idea",
         label:
-          "Pick one AlloyPress article. How would you turn it into a YouTube video and a Short that leads to it?",
+          "Pick one AI tool or feature. How would you show it in a YouTube video and a Short that leads to it?",
         type: "textarea",
         required: true,
         hint: "Include the opening hook and what the viewer gains.",
@@ -259,7 +340,7 @@ const jobs: Job[] = [
 const glance: [string, string][] = [
   ["You will", "Test AI tools and create content about them"],
   ["Job type", "Full-time"],
-  ["Work from", "Remote, hybrid or office"],
+  ["Work from", "Remote, hybrid or office, in Tamil Nadu"],
   ["You get", "AI tool access and room to grow"],
 ];
 
@@ -277,7 +358,7 @@ const perks: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "place",
     title: "Remote, hybrid or office",
-    text: "Both roles are full-time. Tell us in the form which setup you prefer.",
+    text: "Both roles are full-time and open to people living in Tamil Nadu. Tell us in the form which setup you prefer.",
   },
   {
     icon: "time",
@@ -321,6 +402,10 @@ const faqs = [
   {
     q: "Can I work remotely?",
     a: "Remote, hybrid and office setups are possible. Choose your preference when you apply.",
+  },
+  {
+    q: "Where are you hiring?",
+    a: "For now we are hiring only people who live in Tamil Nadu, India. The form asks you to confirm this.",
   },
   {
     q: "Are the hours flexible?",
@@ -450,6 +535,7 @@ function CareersOverview() {
             Join AlloyPress, an independent AI publication for readers
             worldwide. We use a tool before we write about it.
           </p>
+          <p className="ap-region">{HIRING_NOTE}</p>
           <a className="ap-button" href="#openings">
             {open.length
               ? `See ${open.length} open ${open.length === 1 ? "role" : "roles"}`
@@ -574,7 +660,17 @@ function RoleDetail({ job }: { job: Job }) {
         </p>
 
         <h1 className="ap-title">{job.title}</h1>
+        <p className="ap-region">{HIRING_NOTE}</p>
         <p className="ap-lead">{job.intro}</p>
+
+        <div className="ap-skills">
+          <h2>Skills for this role</h2>
+          <ul className="ap-chips">
+            {job.allSkills.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
+        </div>
 
         <div className="ap-layout">
           <aside>
@@ -619,6 +715,13 @@ function RoleDetail({ job }: { job: Job }) {
                 <BulletList items={group.items} />
               </div>
             ))}
+
+            {job.task && (
+              <div className="ap-before">
+                <h3>Short task</h3>
+                <p>{job.task}</p>
+              </div>
+            )}
 
             <h2>What you need</h2>
             <BulletList items={job.mustHave} />

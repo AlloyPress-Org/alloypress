@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, type DragEvent, type FormEvent } from "react";
+import {
+  useRef,
+  useState,
+  type DragEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 
 export type Question = {
   name: string;
@@ -19,8 +25,28 @@ type ApplicationFormProps = {
   contactEmail: string;
 };
 
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+type Errors = Record<string, string>;
+
 const MAX_FILE_MB = 4;
 const STEP_LABELS = ["About you", "Experience", "Your work"];
+const REGION = "Tamil Nadu";
+const REGION_YES = "Yes, I live in Tamil Nadu";
+
+const AI_TOOLS = [
+  "Claude",
+  "Claude Code",
+  "ChatGPT",
+  "Codex",
+  "Gemini",
+  "Antigravity",
+  "Claude Duet",
+  "Notion AI",
+  "CapCut",
+  "Canva",
+  "Other",
+];
 
 const SECTIONS: Section[] = [
   {
@@ -30,14 +56,20 @@ const SECTIONS: Section[] = [
       { name: "email", label: "Email", type: "email", required: true },
       {
         name: "phone",
-        label: "Phone or WhatsApp number",
+        label: "Mobile number",
         type: "tel",
         required: true,
-        hint: "With country code.",
+        hint: "10 digits. We add +91 for you.",
       },
-      { name: "country", label: "Country", type: "text", required: true },
-      { name: "state", label: "State or region", type: "text", required: true },
-      { name: "city", label: "City", type: "text", required: true },
+      {
+        name: "basedIn",
+        label: `Do you live in ${REGION}?`,
+        type: "select",
+        required: true,
+        options: [REGION_YES, "No"],
+        hint: `We are hiring only in ${REGION} for now.`,
+      },
+      { name: "city", label: "City or town", type: "text", required: true },
     ],
   },
   {
@@ -107,8 +139,9 @@ const SECTIONS: Section[] = [
       {
         name: "aiTools",
         label: "AI tools you use often",
-        type: "text",
+        type: "checks",
         required: true,
+        options: AI_TOOLS,
       },
     ],
   },
@@ -140,6 +173,107 @@ const CLOSING_QUESTIONS: Question[] = [
 function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Returns the message for one control, or "" when it is valid. */
+function checkControl(control: Control) {
+  const value = control.value.trim();
+  const type =
+    control instanceof HTMLInputElement
+      ? control.type
+      : control instanceof HTMLSelectElement
+        ? "select"
+        : "textarea";
+
+  if (type === "file") {
+    const file = (control as HTMLInputElement).files?.[0];
+
+    if (!file) return control.required ? "Attach your resume." : "";
+    if (!/\.(pdf|docx?)$/i.test(file.name)) {
+      return "Choose a PDF, DOC or DOCX file.";
+    }
+
+    return file.size > MAX_FILE_MB * 1024 * 1024
+      ? `This file is over ${MAX_FILE_MB} MB. Choose a smaller one.`
+      : "";
+  }
+
+  if (type === "checkbox") {
+    return control.required && !(control as HTMLInputElement).checked
+      ? "Tick this box to continue."
+      : "";
+  }
+
+  if (!value) {
+    if (!control.required) return "";
+    if (control.name.endsWith("Other")) return "Type which one.";
+    return type === "select" ? "Choose an option." : "This field is required.";
+  }
+
+  if (control.name === "basedIn" && value !== REGION_YES) {
+    return `We are hiring only in ${REGION} for now.`;
+  }
+
+  if (type === "email" && !/^[^\s@<>,]+@[^\s@<>,]+\.[a-z]{2,}$/i.test(value)) {
+    return "Enter a valid email address, like name@example.com.";
+  }
+
+  if (
+    control.name === "phone" &&
+    !/^(\+91|91|0)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, ""))
+  ) {
+    return "Enter a valid 10-digit mobile number, like 98765 43210.";
+  }
+
+  if (type === "url") {
+    let valid = false;
+
+    try {
+      const url = new URL(value);
+      valid = /^https?:$/.test(url.protocol) && url.hostname.includes(".");
+    } catch {
+      valid = false;
+    }
+
+    if (!valid) return "Enter a full link that starts with https://";
+  }
+
+  return "";
+}
+
+/**
+ * Builds the request body in the shape /api/careers already receives,
+ * so the route and the email setup stay as they are.
+ */
+function buildBody(form: HTMLFormElement) {
+  const body = new FormData(form);
+
+  // Put the typed "Other" text into the list it belongs to.
+  Array.from(body.keys())
+    .filter((key) => key.endsWith("Other"))
+    .forEach((key) => {
+      const base = key.slice(0, -"Other".length);
+      const text = String(body.get(key)).trim();
+      const values = body
+        .getAll(base)
+        .map((value) => (value === "Other" ? `Other: ${text}` : String(value)));
+
+      body.delete(key);
+      body.delete(base);
+      values.forEach((value) => body.append(base, value));
+    });
+
+  // aiTools used to be one text value, so keep sending one.
+  body.set("aiTools", body.getAll("aiTools").join(", "));
+
+  const digits = String(body.get("phone")).replace(/\D/g, "").slice(-10);
+  body.set("phone", `+91${digits}`);
+
+  // These inputs were replaced by the "Do you live in Tamil Nadu?" question.
+  body.set("country", "India");
+  body.set("state", REGION);
+
+  return body;
 }
 
 function UploadIcon() {
@@ -180,9 +314,22 @@ function FileIcon() {
   );
 }
 
-function Field({ field }: { field: Question }) {
+function ErrorText({ id, text }: { id: string; text?: string }) {
+  return text ? (
+    <small id={id} className="ap-error">
+      {text}
+    </small>
+  ) : null;
+}
+
+function Field({ field, errors }: { field: Question; errors: Errors }) {
+  const [other, setOther] = useState(false);
   const id = `f-${field.name}`;
   const hintId = field.hint ? `${id}-hint` : undefined;
+  const errorId = `${id}-error`;
+  const otherName = `${field.name}Other`;
+  const error = errors[field.name];
+  const otherError = errors[otherName];
 
   const label = (
     <>
@@ -193,16 +340,47 @@ function Field({ field }: { field: Question }) {
 
   if (field.type === "checks") {
     return (
-      <fieldset className="ap-field ap-wide">
+      <fieldset
+        className="ap-field ap-wide"
+        data-need={field.required ? "1" : undefined}
+        aria-describedby={error ? errorId : undefined}
+      >
         <legend>{label}</legend>
         <div className="ap-checks">
           {field.options?.map((option) => (
             <label key={option}>
-              <input type="checkbox" name={field.name} value={option} />{" "}
+              <input
+                type="checkbox"
+                name={field.name}
+                value={option}
+                onChange={
+                  option === "Other"
+                    ? (event) => setOther(event.target.checked)
+                    : undefined
+                }
+              />{" "}
               {option}
             </label>
           ))}
         </div>
+
+        {other && (
+          <input
+            id={`${id}Other`}
+            name={otherName}
+            type="text"
+            required
+            maxLength={200}
+            className="ap-other"
+            placeholder="Type the others"
+            aria-label={`${field.label}: other`}
+            aria-invalid={otherError ? true : undefined}
+            aria-describedby={otherError ? `${id}Other-error` : undefined}
+          />
+        )}
+
+        <ErrorText id={errorId} text={error} />
+        {other && <ErrorText id={`${id}Other-error`} text={otherError} />}
       </fieldset>
     );
   }
@@ -211,7 +389,9 @@ function Field({ field }: { field: Question }) {
     id,
     name: field.name,
     required: field.required,
-    "aria-describedby": hintId,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby":
+      [error && errorId, hintId].filter(Boolean).join(" ") || undefined,
   };
 
   const wide = field.type === "textarea" || field.label.length > 45;
@@ -240,6 +420,7 @@ function Field({ field }: { field: Question }) {
         />
       )}
 
+      <ErrorText id={errorId} text={error} />
       {field.hint && <small id={hintId}>{field.hint}</small>}
     </div>
   );
@@ -253,6 +434,7 @@ export default function ApplicationForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
   const [fileError, setFileError] = useState("");
   const [resume, setResume] = useState<{ name: string; size: number } | null>(
     null
@@ -262,6 +444,7 @@ export default function ApplicationForm({
   const [step, setStep] = useState(0);
 
   const lastStep = STEP_LABELS.length - 1;
+  const resumeError = fileError || errors.resume;
 
   function goTo(next: number) {
     setStep(next);
@@ -271,26 +454,93 @@ export default function ApplicationForm({
     );
   }
 
+  function controls(target: number) {
+    return Array.from(
+      formRef.current?.querySelectorAll<Control>(
+        `[data-step="${target}"] :is(input, select, textarea)`
+      ) ?? []
+    );
+  }
+
+  function setFieldError(name: string, message: string) {
+    setErrors((current) => {
+      if ((current[name] ?? "") === message) return current;
+
+      const next = { ...current };
+      if (message) next[name] = message;
+      else delete next[name];
+      return next;
+    });
+  }
+
   function validateStep(target: number) {
-    const fields = formRef.current?.querySelectorAll<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >(`[data-step="${target}"] :is(input, select, textarea)`);
+    const found: Errors = {};
+    let firstInvalid: Control | undefined;
 
-    const invalid = Array.from(fields ?? []).find((el) => !el.checkValidity());
+    for (const control of controls(target)) {
+      const message = checkControl(control);
 
-    if (invalid) {
+      if (message) {
+        found[control.name] = message;
+        firstInvalid ??= control;
+      }
+    }
+
+    formRef.current
+      ?.querySelectorAll(`[data-step="${target}"] fieldset[data-need]`)
+      .forEach((group) => {
+        const boxes = Array.from(
+          group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+        );
+
+        if (boxes.length && !boxes.some((box) => box.checked)) {
+          found[boxes[0].name] = "Choose at least one.";
+          firstInvalid ??= boxes[0];
+        }
+      });
+
+    setErrors((current) => {
+      const next = { ...current };
+      for (const control of controls(target)) delete next[control.name];
+      return { ...next, ...found };
+    });
+
+    if (firstInvalid) {
+      const invalid = firstInvalid;
       setStep(target);
-      requestAnimationFrame(() => invalid.reportValidity());
+      requestAnimationFrame(() => invalid.focus());
       return false;
     }
 
     return true;
   }
 
+  function onBlur(event: FormEvent<HTMLFormElement>) {
+    const control = event.target as Control;
+
+    // The resume has its own checks in acceptFile.
+    if (!control.name || control.name === "company_website") return;
+    if (control.type === "file" || !("value" in control)) return;
+
+    if (control.value.trim() || errors[control.name]) {
+      setFieldError(control.name, checkControl(control));
+    }
+  }
+
+  function onChange(event: FormEvent<HTMLFormElement>) {
+    const control = event.target as Control;
+    if (!control.name || control.type === "file") return;
+
+    if (errors[control.name] || control.type === "checkbox") {
+      setFieldError(control.name, checkControl(control));
+    }
+  }
+
   function clearFile() {
     if (resumeRef.current) resumeRef.current.value = "";
     setResume(null);
     setFileError("");
+    setFieldError("resume", "");
   }
 
   function acceptFile(file: File | undefined) {
@@ -309,6 +559,8 @@ export default function ApplicationForm({
     } else if (file.size > MAX_FILE_MB * 1024 * 1024) {
       message = `This file is over ${MAX_FILE_MB} MB. Choose a smaller one.`;
     }
+
+    setFieldError("resume", "");
 
     if (message) {
       input.value = "";
@@ -335,18 +587,18 @@ export default function ApplicationForm({
     acceptFile(file);
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onContinue() {
     setError("");
+    if (status === "sending") return;
 
     if (step < lastStep) {
       if (validateStep(step)) goTo(step + 1);
       return;
     }
 
-    if (![0, 1, 2].every(validateStep)) return;
+    if (![0, 1, 2].every(validateStep) || !formRef.current) return;
 
-    const body = new FormData(event.currentTarget);
+    const body = buildBody(formRef.current);
     setStatus("sending");
 
     try {
@@ -366,6 +618,20 @@ export default function ApplicationForm({
     }
   }
 
+  function onKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    const target = event.target as HTMLInputElement;
+
+    if (
+      event.key === "Enter" &&
+      target.tagName === "INPUT" &&
+      target.type !== "checkbox" &&
+      target.type !== "file"
+    ) {
+      event.preventDefault();
+      void onContinue();
+    }
+  }
+
   if (status === "sent") {
     return (
       <div className="ap-sent" role="status">
@@ -379,7 +645,18 @@ export default function ApplicationForm({
   }
 
   return (
-    <form className="ap-form" ref={formRef} onSubmit={onSubmit} noValidate>
+    <form
+      className="ap-form"
+      ref={formRef}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void onContinue();
+      }}
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+      onChange={onChange}
+      noValidate
+    >
       <input type="hidden" name="role" value={role} />
 
       {/* Honeypot: real visitors never see or fill this field. */}
@@ -410,7 +687,7 @@ export default function ApplicationForm({
             <h3>{section.title}</h3>
             <div className="ap-grid">
               {section.fields.map((field) => (
-                <Field key={field.name} field={field} />
+                <Field key={field.name} field={field} errors={errors} />
               ))}
             </div>
           </section>
@@ -422,7 +699,7 @@ export default function ApplicationForm({
           <h3>{SECTIONS[2].title}</h3>
           <div className="ap-grid">
             {SECTIONS[2].fields.map((field) => (
-              <Field key={field.name} field={field} />
+              <Field key={field.name} field={field} errors={errors} />
             ))}
           </div>
         </section>
@@ -431,6 +708,12 @@ export default function ApplicationForm({
       <div data-step="2" hidden={step !== 2}>
         <section>
           <h3>Your work</h3>
+          <p className="ap-linknote">
+            Every link you share, such as Google Docs, Google Drive, YouTube or
+            a portfolio site, must open for anyone with the link. For Google,
+            choose Share, then under General access choose &quot;Anyone with the
+            link&quot; as Viewer.
+          </p>
           <div className="ap-grid">
             <div className="ap-field ap-field-file ap-wide">
               <span className="ap-label" id="f-resume-label">
@@ -447,6 +730,7 @@ export default function ApplicationForm({
                 className="ap-file-input"
                 aria-labelledby="f-resume-label"
                 aria-describedby="f-resume-hint"
+                aria-invalid={resumeError ? true : undefined}
                 onChange={(event) => acceptFile(event.currentTarget.files?.[0])}
               />
 
@@ -473,7 +757,7 @@ export default function ApplicationForm({
                 <label
                   htmlFor="f-resume"
                   className={`ap-drop${dragging ? " ap-drop-active" : ""}${
-                    fileError ? " ap-drop-error" : ""
+                    resumeError ? " ap-drop-error" : ""
                   }`}
                   onDragOver={(event) => {
                     event.preventDefault();
@@ -493,25 +777,48 @@ export default function ApplicationForm({
 
               <small
                 id="f-resume-hint"
-                className={fileError ? "ap-error" : undefined}
-                role={fileError ? "alert" : undefined}
+                className={resumeError ? "ap-error" : undefined}
+                role={resumeError ? "alert" : undefined}
               >
-                {fileError || `PDF, DOC or DOCX, up to ${MAX_FILE_MB} MB.`}
+                {resumeError || `PDF, DOC or DOCX, up to ${MAX_FILE_MB} MB.`}
               </small>
             </div>
 
             {questions.map((field) => (
-              <Field key={field.name} field={field} />
+              <Field key={field.name} field={field} errors={errors} />
             ))}
 
             {CLOSING_QUESTIONS.map((field) => (
-              <Field key={field.name} field={field} />
+              <Field key={field.name} field={field} errors={errors} />
             ))}
           </div>
         </section>
 
         <label className="ap-consent">
-          <input type="checkbox" name="consent" value="yes" required />
+          <input
+            type="checkbox"
+            name="linksOpen"
+            value="yes"
+            required
+            aria-invalid={errors.linksOpen ? true : undefined}
+            aria-describedby="f-linksOpen-error"
+          />
+          <span>
+            I have checked that every link in this application opens for anyone
+            with the link, without asking for access.
+          </span>
+        </label>
+        <ErrorText id="f-linksOpen-error" text={errors.linksOpen} />
+
+        <label className="ap-consent">
+          <input
+            type="checkbox"
+            name="consent"
+            value="yes"
+            required
+            aria-invalid={errors.consent ? true : undefined}
+            aria-describedby="f-consent-error"
+          />
           <span>
             I agree that AlloyPress may store and use these details to assess my
             application, as described in the{" "}
@@ -521,6 +828,7 @@ export default function ApplicationForm({
             .
           </span>
         </label>
+        <ErrorText id="f-consent-error" text={errors.consent} />
       </div>
 
       {error && (
@@ -542,7 +850,8 @@ export default function ApplicationForm({
 
         <button
           className="ap-button"
-          type="submit"
+          type="button"
+          onClick={() => void onContinue()}
           disabled={status === "sending"}
         >
           {step < lastStep
