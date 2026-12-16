@@ -636,7 +636,7 @@ export interface PostFeedback {
   createdAt: string;
 }
 /**
- * Every download / install from the /tools pages. Written only by the website (anonymous, no personal data).
+ * Main: app installs (AlloyPress Tools). Secondary: file downloads from the tools. Written only by the website (anonymous, no personal data).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tool-events".

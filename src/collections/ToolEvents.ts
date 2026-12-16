@@ -33,13 +33,13 @@ const csvCell = (value: unknown): string => {
 export const ToolEvents: CollectionConfig = {
   slug: 'tool-events',
 
-  labels: { singular: 'Tool Event', plural: 'Tool Downloads' },
+  labels: { singular: 'Install / Download', plural: 'Installs & Downloads' },
 
   admin: {
     useAsTitle: 'tool',
-    defaultColumns: ['createdAt', 'tool', 'action', 'fileType', 'country', 'deviceType'],
+    defaultColumns: ['createdAt', 'action', 'tool', 'fileType', 'country', 'deviceType'],
     description:
-      'Every download / install from the /tools pages. Written only by the website (anonymous, no personal data).',
+      'Main: app installs (AlloyPress Tools). Secondary: file downloads from the tools. Written only by the website (anonymous, no personal data).',
     group: 'Audience',
     components: {
       beforeList: ['/components/ToolEventsStats'],
@@ -138,6 +138,7 @@ export const ToolEvents: CollectionConfig = {
         const params = new URL(req.url || 'http://localhost').searchParams
         const days = Number(params.get('days'))
         const tool = params.get('tool')
+        const action = params.get('action')
 
         const and: Where[] = []
         if (days > 0) {
@@ -146,6 +147,7 @@ export const ToolEvents: CollectionConfig = {
           })
         }
         if (tool && TOOL_RE.test(tool)) and.push({ tool: { equals: tool } })
+        if (action === 'install' || action === 'download') and.push({ action: { equals: action } })
 
         const rows: string[] = [
           ['date', 'tool', 'action', 'fileType', 'countryCode', 'country', 'device', 'page']
@@ -177,7 +179,7 @@ export const ToolEvents: CollectionConfig = {
         return new Response(rows.join('\n'), {
           headers: {
             'Content-Type': 'text/csv; charset=utf-8',
-            'Content-Disposition': 'attachment; filename="tool-downloads.csv"',
+            'Content-Disposition': 'attachment; filename="tool-installs-downloads.csv"',
           },
         })
       },

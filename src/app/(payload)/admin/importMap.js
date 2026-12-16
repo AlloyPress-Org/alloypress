@@ -42,7 +42,7 @@ import { ReadAloudButton as ReadAloudButton_4727f58e6235e271c89637161645e4aa } f
 import { PostStatusTabs as PostStatusTabs_074228c95b1e9da00c8158e262e00067 } from '../../../components/admin/PostStatusTabs'
 import { DocumentUndoRedo as DocumentUndoRedo_381dd7ba0e9342c70e27ab2eba3cff1e } from '../../../components/DocumentUndoRedo'
 import { default as default_28d410bf1390e07c24502980ebc287c5 } from '../../../components/SubscribersStats'
-import { default as default_5b1e7a0c9d3f4a6b8c2d1e0f9a8b7c6d } from '../../../components/ToolEventsStats'
+import { default as default_5c427b77a9036c0303fbcc34cbc829c1 } from '../../../components/ToolEventsStats'
 import { default as default_7884af63ab855c86b7110d0ec65aefe1 } from '../../../components/AlloyNav'
 import { default as default_fc910c8e7dbfd59b05b7671d832450bc } from '../../../components/AlloyPressIcon'
 import { default as default_40dd80e744acbad46820a4ebfa7b6353 } from '../../../components/AlloyPressLogo'
@@ -97,7 +97,7 @@ export const importMap = {
   "/components/admin/PostStatusTabs#PostStatusTabs": PostStatusTabs_074228c95b1e9da00c8158e262e00067,
   "/components/DocumentUndoRedo#DocumentUndoRedo": DocumentUndoRedo_381dd7ba0e9342c70e27ab2eba3cff1e,
   "/components/SubscribersStats#default": default_28d410bf1390e07c24502980ebc287c5,
-  "/components/ToolEventsStats#default": default_5b1e7a0c9d3f4a6b8c2d1e0f9a8b7c6d,
+  "/components/ToolEventsStats#default": default_5c427b77a9036c0303fbcc34cbc829c1,
   "/components/AlloyNav#default": default_7884af63ab855c86b7110d0ec65aefe1,
   "/components/AlloyPressIcon#default": default_fc910c8e7dbfd59b05b7671d832450bc,
   "/components/AlloyPressLogo#default": default_40dd80e744acbad46820a4ebfa7b6353,
