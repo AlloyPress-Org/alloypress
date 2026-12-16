@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties,
 import {
   ArrowLeftRight,
   ArrowRight,
+  BadgeInfo,
   CaseSensitive,
   ChevronRight,
   CirclePlay,
@@ -62,9 +63,9 @@ const NAV: NavItem[] = [
   { label: "News", href: "/news", icon: Newspaper },
   { label: "Alternatives", href: "/alternatives", icon: ArrowLeftRight },
   { label: "Comparisons", href: "/comparisons", icon: Columns2 },
-  { label: "Tutorial", href: "https://alloypress.com/tutorial", icon: CirclePlay, external: true },
-  { label: "Submit Tool", href: "/submit-tool", icon: FilePlus2, divider: true },
-  { label: "Contact", href: "/contact", icon: Mail },
+  { label: "Tutorial", href: "/tutorial", icon: CirclePlay, external: true },
+  { label: "About", href: "/about-us", icon: BadgeInfo, divider: true },
+  { label: "Contact", href: "/contact-us", icon: Mail },
 ];
 
 const THEME_KEY = "alloypress-theme";
