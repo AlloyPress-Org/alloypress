@@ -1978,6 +1978,7 @@ export const Posts: CollectionConfig = {
         },
       ],
     },
+    
     // =====================================================================
     // MIGRATION / INTERNAL — collapsed panel in the sidebar
     // (field name stays `legacy`, so existing data is untouched)

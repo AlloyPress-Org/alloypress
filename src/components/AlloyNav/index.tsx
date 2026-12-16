@@ -22,6 +22,7 @@ import {
   History,
   Megaphone,
   MessageSquare,
+  Download,
 } from 'lucide-react'
 
 type UserRole = 'admin' | 'editor'
@@ -99,6 +100,11 @@ const advancedItems: NavItem[] = [
     label: 'Post Feedback',
     href: '/admin/collections/post-feedback',
     icon: MessageSquare,
+  },
+  {
+    label: 'Tool Downloads',
+    href: '/admin/collections/tool-events',
+    icon: Download,
   },
   {
     label: 'Redirects',

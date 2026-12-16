@@ -78,6 +78,7 @@ export interface Config {
     'partner-picks': PartnerPick;
     subscribers: Subscriber;
     'post-feedback': PostFeedback;
+    'tool-events': ToolEvent;
     'audit-logs': AuditLog;
     redirects: Redirect;
     'payload-kv': PayloadKv;
@@ -98,6 +99,7 @@ export interface Config {
     'partner-picks': PartnerPicksSelect<false> | PartnerPicksSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     'post-feedback': PostFeedbackSelect<false> | PostFeedbackSelect<true>;
+    'tool-events': ToolEventsSelect<false> | ToolEventsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -634,6 +636,34 @@ export interface PostFeedback {
   createdAt: string;
 }
 /**
+ * Every download / install from the /tools pages. Written only by the website (anonymous, no personal data).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tool-events".
+ */
+export interface ToolEvent {
+  id: number;
+  tool: string;
+  action: 'download' | 'install';
+  /**
+   * txt, md, pdf, html, print, pwa ...
+   */
+  fileType?: string | null;
+  countryCode?: string | null;
+  /**
+   * Auto-filled from country code.
+   */
+  country?: string | null;
+  deviceType?: ('desktop' | 'mobile' | 'tablet') | null;
+  /**
+   * Anonymous browser id. Not personal data.
+   */
+  visitorId?: string | null;
+  page?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Who changed what, and when. Read-only. Filter by Target Collection or Doc ID to see one post's history.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -755,6 +785,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'post-feedback';
         value: number | PostFeedback;
+      } | null)
+    | ({
+        relationTo: 'tool-events';
+        value: number | ToolEvent;
       } | null)
     | ({
         relationTo: 'audit-logs';
@@ -1093,6 +1127,22 @@ export interface PostFeedbackSelect<T extends boolean = true> {
   vote?: T;
   comment?: T;
   visitorId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tool-events_select".
+ */
+export interface ToolEventsSelect<T extends boolean = true> {
+  tool?: T;
+  action?: T;
+  fileType?: T;
+  countryCode?: T;
+  country?: T;
+  deviceType?: T;
+  visitorId?: T;
+  page?: T;
   updatedAt?: T;
   createdAt?: T;
 }

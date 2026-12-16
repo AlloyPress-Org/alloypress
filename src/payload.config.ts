@@ -43,6 +43,7 @@ import { PartnerPicks } from './collections/PartnerPicks'
 import { redirectAfterChange, redirectAfterDelete } from './hooks/revalidateWeb'
 import { FallbackAds } from './globals/FallbackAds'
 import { PostFeedback } from './collections/PostFeedback'
+import { ToolEvents } from './collections/ToolEvents'
 
 const filename = fileURLToPath(import.meta.url)
 
@@ -212,6 +213,8 @@ export default buildConfig({
     Subscribers,
 
     PostFeedback,
+
+    ToolEvents,
 
     AuditLogs,
 
