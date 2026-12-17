@@ -23,6 +23,7 @@ import {
   X as LucideX,
 } from "lucide-react";
 import FaqAccordion from './FaqAccordion'
+import ImageSlider from './ImageSlider'
 import { extractFaqs } from '@/lib/faq-from-html'
 import AdSenseSidebar from "@/components/ads/AdSenseSidebar";
 import AdSenseInArticle from "@/components/ads/AdSenseInArticle";
@@ -269,7 +270,7 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
   // Lightbox open/close aagurathai parent-ku sollum (saved HTML maatha vendaam)
   var lbOpen = false;
   new MutationObserver(function () {
-    var open = !!document.querySelector(".apcmp-lb.is-open");
+    var open = !!document.querySelector(".apcmp-lb.is-open, .apcar-lb.is-open");
     if (open === lbOpen) return;
     lbOpen = open;
     parent.postMessage({ type: "apx-fullscreen", id: id, open: open }, "*");
@@ -1819,6 +1820,27 @@ function RenderNode({
           ) : null}
         </figure>
       );
+    }
+
+    /* Image slider */
+    if (blockType === "imageSlider") {
+      const slides = (Array.isArray(fields.images) ? fields.images : [])
+        .map((item: any) => {
+          const media = getMedia(item);
+          const url = mediaUrl(media);
+          return url
+            ? {
+              url,
+              alt: media.alt || "",
+              caption: media.alt || fields.caption || "",
+              width: media.width || 1200,
+              height: media.height || 1200,
+            }
+            : null;
+        })
+        .filter(Boolean);
+
+      return slides.length ? <ImageSlider slides={slides as any} /> : null;
     }
 
     /* Uploaded video */

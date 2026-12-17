@@ -184,6 +184,12 @@ async function hydrateContentMedia(
     if (current.type === "block") {
       const fields = current.fields || {};
 
+      if (fields.blockType === "imageSlider" && Array.isArray(fields.images)) {
+        fields.images.forEach((id) => {
+          if (typeof id === "number") ids.add(id);
+        });
+      }
+
       if (
         fields.blockType === "videoFile" &&
         typeof fields.video === "number"
@@ -218,7 +224,7 @@ async function hydrateContentMedia(
   const idList = Array.from(ids).join(",");
 
   const mediaData = await payloadFetch<MediaResponse>(
-    `/media?where[id][in]=${encodeURIComponent(idList)}&limit=${ids.size}&depth=0&select[id]=true&select[url]=true&select[filename]=true&select[width]=true&select[height]=true&select[mimeType]=true&select[alt]=true`,
+    `/media?where[id][in]=${encodeURIComponent(idList)}&limit=${ids.size}&depth=0&select[id]=true&select[url]=true&select[filename]=true&select[width]=true&select[height]=true&select[mimeType]=true&select[alt]=true&select[caption]=true`,
     {
       next: {
         revalidate: 604800,
@@ -274,6 +280,12 @@ async function hydrateContentMedia(
             ...(next.fields as Record<string, unknown>),
           }
           : {};
+
+      if (fields.blockType === "imageSlider" && Array.isArray(fields.images)) {
+        fields.images = fields.images.map((id) =>
+          typeof id === "number" ? mediaMap.get(id) ?? id : id,
+        );
+      }
 
       if (
         fields.blockType === "videoFile" &&
@@ -340,7 +352,6 @@ const getPost = cache(
         "published",
       );
     }
-    if (!isDraft) params.set("where[urlSection][equals]", "blogs");
 
     params.set("limit", "1");
     params.set("depth", "2");
@@ -578,15 +589,6 @@ export default async function BlogPostPage({
 
     const target = await resolveRedirect(`/blogs/${slug}`);
     if (target) permanentRedirect(target);
-
-    const other = await payloadFetch<PayloadResponse<{ urlSection?: string }>>(
-      `/posts?where[slug][equals]=${encodeURIComponent(slug)}&where[_status][equals]=published&limit=2&depth=0&select[urlSection]=true`,
-      { next: { revalidate: 604800, tags: [`post:${slug}`] } },
-    );
-    const sec = other?.docs?.length === 1 ? other.docs[0].urlSection : null;
-    if (sec && ["reviews", "news", "alternatives", "comparisons", "tutorial"].includes(sec)) {
-      permanentRedirect(`/${sec}/${slug}`);
-    }
 
     return notFound();
   }

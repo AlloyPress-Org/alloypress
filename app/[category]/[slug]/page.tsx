@@ -255,6 +255,12 @@ function collectContentMediaIds(
       const fields =
         current.fields || {};
 
+      if (fields.blockType === "imageSlider" && Array.isArray(fields.images)) {
+        fields.images.forEach((id) => {
+          if (typeof id === "number") ids.add(id);
+        });
+      }
+
       if (
         fields.blockType ===
         "videoFile" &&
@@ -354,6 +360,7 @@ const getContentMedia = cache(
         "select[alt]",
         "true",
       );
+      params.set("select[caption]", "true");
 
       params.set(
         "select[filename]",
@@ -520,6 +527,12 @@ function replaceContentMedia(
           }
           : {};
 
+      if (fields.blockType === "imageSlider" && Array.isArray(fields.images)) {
+        fields.images = fields.images.map((id) =>
+          typeof id === "number" ? mediaMap.get(id) ?? id : id,
+        );
+      }
+
       if (
         fields.blockType ===
         "videoFile" &&
@@ -664,8 +677,6 @@ const getPost = cache(
       "where[slug][equals]",
       slug,
     );
-
-        params.set("where[urlSection][equals]", category);
 
     params.set(
       "where[workflowStatus][equals]",
