@@ -50,6 +50,7 @@ const SEARCH_ALLOWED_CATEGORY_SLUGS = [
   'news',
   'alternatives',
   'comparisons',
+  'tutorial',
 ] as const
 
 const SEARCH_STOP_WORDS = new Set([
@@ -1309,7 +1310,7 @@ export const Posts: CollectionConfig = {
   },
 
   hooks: {
-        beforeValidate: [
+    beforeValidate: [
       async ({ data, originalDoc, req }) => {
         if (!data) return data
         const cat = data.category ?? originalDoc?.category
@@ -1403,6 +1404,11 @@ export const Posts: CollectionConfig = {
             req.payload.logger,
           )
         }
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        await triggerWebRevalidation(doc, req)
       },
     ],
   },
@@ -1866,7 +1872,7 @@ export const Posts: CollectionConfig = {
       },
     },
 
-        {
+    {
       name: 'urlSection',
       type: 'text',
       index: true,
@@ -1997,7 +2003,7 @@ export const Posts: CollectionConfig = {
         },
       ],
     },
-    
+
     // =====================================================================
     // MIGRATION / INTERNAL — collapsed panel in the sidebar
     // (field name stays `legacy`, so existing data is untouched)
