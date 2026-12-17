@@ -340,6 +340,7 @@ const getPost = cache(
         "published",
       );
     }
+    if (!isDraft) params.set("where[urlSection][equals]", "blogs");
 
     params.set("limit", "1");
     params.set("depth", "2");
@@ -577,6 +578,15 @@ export default async function BlogPostPage({
 
     const target = await resolveRedirect(`/blogs/${slug}`);
     if (target) permanentRedirect(target);
+
+    const other = await payloadFetch<PayloadResponse<{ urlSection?: string }>>(
+      `/posts?where[slug][equals]=${encodeURIComponent(slug)}&where[_status][equals]=published&limit=2&depth=0&select[urlSection]=true`,
+      { next: { revalidate: 604800, tags: [`post:${slug}`] } },
+    );
+    const sec = other?.docs?.length === 1 ? other.docs[0].urlSection : null;
+    if (sec && ["reviews", "news", "alternatives", "comparisons", "tutorial"].includes(sec)) {
+      permanentRedirect(`/${sec}/${slug}`);
+    }
 
     return notFound();
   }

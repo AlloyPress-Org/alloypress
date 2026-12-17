@@ -181,6 +181,8 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const id = useId();
   const [height, setHeight] = useState(60);
+  /* Iframe kulla lightbox open aana, iframe-a full screen aakkanum */
+  const [fullscreen, setFullscreen] = useState(false);
 
   const srcDoc = useMemo(
     () => `<!doctype html>
@@ -264,6 +266,17 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
     }
   });
 
+  // Lightbox open/close aagurathai parent-ku sollum (saved HTML maatha vendaam)
+  var lbOpen = false;
+  new MutationObserver(function () {
+    var open = !!document.querySelector(".apcmp-lb.is-open");
+    if (open === lbOpen) return;
+    lbOpen = open;
+    parent.postMessage({ type: "apx-fullscreen", id: id, open: open }, "*");
+  }).observe(document.body, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ["class"]
+  });
+
   window.addEventListener("load", send);
   window.addEventListener("resize", send);
   document.addEventListener("DOMContentLoaded", send);
@@ -304,6 +317,11 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
 
       if (e.data.type === "apx-height") {
         setHeight(Math.max(0, Math.ceil(e.data.height)));
+        return;
+      }
+
+      if (e.data.type === "apx-fullscreen") {
+        setFullscreen(e.data.open === true);
         return;
       }
 
@@ -387,8 +405,23 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
     };
   }, [id]);
 
+  /* Lightbox open-la irukkum bodhu page scroll aaga koodathu */
+  useEffect(() => {
+    if (!fullscreen) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [fullscreen]);
+
   return (
-    <div className="post-live-code">
+    /* minHeight: iframe fixed aagum bodhu page jump aagaama irukka */
+    <div
+      className="post-live-code"
+      style={fullscreen ? { minHeight: ref.current?.offsetHeight } : undefined}
+    >
       <iframe
         ref={ref}
         title={title}
@@ -403,6 +436,16 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
           border: 0,
           display: "block",
           background: "transparent",
+          ...(fullscreen && {
+            position: "fixed",
+            inset: 0,
+            width: "100vw",
+            height: "100dvh",
+            maxWidth: "none",
+            margin: 0,
+            borderRadius: 0,
+            zIndex: 2147483647,
+          }),
         }}
       />
     </div>

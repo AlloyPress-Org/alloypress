@@ -665,6 +665,8 @@ const getPost = cache(
       slug,
     );
 
+        params.set("where[urlSection][equals]", category);
+
     params.set(
       "where[workflowStatus][equals]",
       "published",
