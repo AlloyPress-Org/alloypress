@@ -1287,7 +1287,7 @@ async function triggerWebRevalidation(doc: any, req: any, previousDoc?: any) {
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
-
+  indexes: [{ fields: ['urlSection', 'slug'], unique: true }],
   access: {
     read: ({ req }) => {
       if (req.user) {
@@ -1309,6 +1309,19 @@ export const Posts: CollectionConfig = {
   },
 
   hooks: {
+        beforeValidate: [
+      async ({ data, originalDoc, req }) => {
+        if (!data) return data
+        const cat = data.category ?? originalDoc?.category
+        const id = typeof cat === 'object' ? cat?.id : cat
+        if (!id) return data
+
+        const doc = await req.payload.findByID({ collection: 'categories', id, depth: 1, req })
+        const parent = typeof doc.parent === 'object' ? doc.parent : null
+        data.urlSection = parent?.slug ?? doc.slug
+        return data
+      },
+    ],
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         // Read aloud: mark audio as out of date when the text no longer matches it
@@ -1844,7 +1857,6 @@ export const Posts: CollectionConfig = {
       name: 'slug',
       type: 'text',
       required: true,
-      unique: true,
       index: true,
       label: 'Slug',
 
@@ -1852,6 +1864,13 @@ export const Posts: CollectionConfig = {
         description:
           'The URL-friendly identifier used for the post URL.',
       },
+    },
+
+        {
+      name: 'urlSection',
+      type: 'text',
+      index: true,
+      admin: { hidden: true },
     },
 
     contentField,

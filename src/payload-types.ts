@@ -369,6 +369,7 @@ export interface Post {
    * The URL-friendly identifier used for the post URL.
    */
   slug: string;
+  urlSection?: string | null;
   content: {
     root: {
       type: string;
@@ -966,6 +967,7 @@ export interface PostsSelect<T extends boolean = true> {
   redirectFrom?: T;
   title?: T;
   slug?: T;
+  urlSection?: T;
   content?: T;
   meta?:
     | T
