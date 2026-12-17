@@ -822,6 +822,40 @@ const contentField: Field = {
           },
 
           {
+            slug: 'imageSlider',
+
+            labels: {
+              singular: 'Image Slider',
+              plural: 'Image Sliders',
+            },
+
+            fields: [
+              {
+                name: 'images',
+                type: 'upload',
+                relationTo: 'media',
+                hasMany: true,
+                required: true,
+                minRows: 2,
+                label: 'Slider Images',
+                filterOptions: { mimeType: { contains: 'image' } },
+                admin: {
+                  description: 'Add 2 or more images. Drag to reorder.',
+                },
+              },
+              {
+                name: 'caption',
+                type: 'text',
+                label: 'Caption',
+                admin: {
+                  description:
+                    'Used only for images without Alt Text. Each image shows its own Alt Text.',
+                },
+              },
+            ],
+          },
+
+          {
             slug: 'htmlContent',
 
             labels: {
