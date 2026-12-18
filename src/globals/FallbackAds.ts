@@ -15,7 +15,7 @@ export const FallbackAds: GlobalConfig = {
 
     admin: {
         description:
-            'House ads shown only when AdSense has no ad (unfilled or blocked). Desktop and laptop images fill the article / tool sidebar, the mobile image fills the bottom bar. One active ad is picked at random on each page view.',
+            'House ads shown only when AdSense has no ad (unfilled or blocked). The Desktop image is used on desktop, laptop and tablet (same size as the Google ad, 160 × 600). The mobile image fills the bottom bar. One active ad is picked at random on each page view.',
     },
 
     access: {
@@ -59,10 +59,10 @@ export const FallbackAds: GlobalConfig = {
                     type: 'upload',
                     relationTo: 'media',
                     required: true,
-                    label: 'Desktop Image (tall screens)',
+                    label: 'Desktop / Laptop / Tablet Image',
                     admin: {
                         description:
-                            'Required. 456 × 1710 px WebP (quality 90+), under 150 KB. Shows as 228 × 855 in the sidebar, same width as the Share Article card. Also used on laptops and tablets when no Laptop Image is uploaded.',
+                            'Required. 320 × 1200 px WebP (quality 90+), under 120 KB. Shows at 160 × 600 (same size as the Google ad) on desktop, laptop and tablet. Upload at 2× size so it stays sharp on high-density screens. A 456 × 1710 image also works (same shape).',
                     },
                 },
 
@@ -70,8 +70,9 @@ export const FallbackAds: GlobalConfig = {
                     name: 'laptopImage',
                     type: 'upload',
                     relationTo: 'media',
-                    label: 'Laptop Image (short screens, optional)',
+                    label: 'Laptop Image (not used any more)',
                     admin: {
+                        hidden: true,
                         description:
                             '456 × 750 px WebP (quality 90+), under 100 KB. Shows as 228 × 513 on laptops and tablets where the tall ad does not fit. Leave empty to use the Desktop Image.',
                     },
