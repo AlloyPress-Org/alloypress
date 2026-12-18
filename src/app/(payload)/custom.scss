@@ -1642,3 +1642,13 @@ html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
     }
   }
 }
+/* ==========================================================================
+   PASTE (Ctrl+V) TARGET
+   components/admin/PasteToUpload.tsx marks the upload box that Ctrl+V will use
+   (the one you hovered / clicked) so it is obvious where the image will go.
+   ========================================================================== */
+.dropzone[data-paste-armed='true'] {
+  border-style: solid;
+  border-color: var(--theme-success-500);
+  background: var(--theme-success-100, rgba(34, 169, 87, 0.06));
+}

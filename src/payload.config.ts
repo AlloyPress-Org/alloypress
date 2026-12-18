@@ -137,7 +137,11 @@ export default buildConfig({
       },
       Nav: '/components/AlloyNav',
 
-      actions: ['/components/RevalidationToast#RevalidationToast'],
+      actions: [
+        '/components/RevalidationToast#RevalidationToast',
+        // Ctrl+V of an image / image URL into every upload box
+        '/components/admin/PasteToUpload#PasteToUpload',
+      ],
 
       views: {
 
@@ -229,6 +233,22 @@ export default buildConfig({
     FallbackAds,
 
   ],
+
+  // =========================================================
+  // ADMIN TEXT TWEAKS
+  // Shown under every upload box (Featured Image, Slider Images, Media, bulk upload).
+  // The paste itself is handled by components/admin/PasteToUpload.tsx
+  // =========================================================
+
+  i18n: {
+    translations: {
+      en: {
+        upload: {
+          dragAndDrop: 'drag and drop a file, or paste an image (Ctrl+V)',
+        },
+      },
+    },
+  },
 
   // =========================================================
   // EDITOR

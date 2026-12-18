@@ -605,6 +605,12 @@ const PasteImagesPlugin = () => {
       const data = event.clipboardData
       if (!data) return
 
+      // A paste that PasteToUpload forwarded to an upload box (Image Slider, Featured Image...)
+      // is NOT an article paste: the box handles it, the editor must stay out of it.
+      if (event.target instanceof Element && event.target.closest('.dropzone, [data-paste-input]')) {
+        return
+      }
+
       const html = data.getData('text/html')
       const plain = data.getData('text/plain')
       const files = Array.from(data.files || []).filter((f) => f.type.startsWith('image/'))

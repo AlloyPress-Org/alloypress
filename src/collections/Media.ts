@@ -148,6 +148,66 @@ const importFromUrl: Endpoint = {
 }
 
 /* -------------------------------------------------------------------------- */
+/* FETCH IMAGE FOR THE UPLOAD BOXES (Ctrl+V of an image URL)                  */
+/* POST /api/media/fetch-image  { url }  ->  the image bytes                  */
+/* The admin turns the bytes into a File and hands it to the normal upload    */
+/* box, so the usual drawer / validation / R2 flow runs. The browser cannot   */
+/* download most hosts itself (CORS), the server can. Nothing is saved here.  */
+/* -------------------------------------------------------------------------- */
+
+const fetchImage: Endpoint = {
+  path: '/fetch-image',
+  method: 'post',
+
+  handler: async (req) => {
+    const role = req.user?.role
+
+    if (role !== 'admin' && role !== 'editor') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
+    let src = ''
+
+    try {
+      const body = (await req.json?.()) as { url?: string } | undefined
+      src = body?.url?.trim() ?? ''
+    } catch {
+      return Response.json({ error: 'Invalid JSON' }, { status: 400 })
+    }
+
+    if (!src) {
+      return Response.json({ error: 'url is required' }, { status: 400 })
+    }
+
+    try {
+      const { buffer, mimetype } = await fetchImageSafely(src, {
+        maxBytes: MAX_IMPORT_BYTES,
+      })
+
+      // SVG can carry scripts -> same allow-list as the paste import
+      if (!EXT_BY_MIME[mimetype]) {
+        throw new ImportError(`Unsupported image type: ${mimetype}`, 415)
+      }
+
+      return new Response(new Uint8Array(buffer), {
+        status: 200,
+        headers: {
+          'Content-Type': mimetype,
+          'Content-Length': String(buffer.length),
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      })
+    } catch (error) {
+      return Response.json(
+        { error: error instanceof Error ? error.message : 'Download failed' },
+        { status: error instanceof ImportError ? error.status : 422 },
+      )
+    }
+  },
+}
+
+/* -------------------------------------------------------------------------- */
 /* COLLECTION                                                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -161,7 +221,7 @@ export const Media: CollectionConfig = {
     delete: isEditorOrAdmin,
   },
 
-  endpoints: [importFromUrl],
+  endpoints: [importFromUrl, fetchImage],
 
   hooks: {
     // Clean the filename before it is stored in R2, so the URL is always safe.
