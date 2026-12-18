@@ -3,7 +3,6 @@ import { getApiUrl, payloadFetch } from "@/lib/payload";
 export type FallbackAd = {
   id: string;
   img: string;
-  laptopImg?: string;
   mobileImg?: string;
   alt: string;
   url: string;
@@ -15,7 +14,6 @@ export type FallbackAd = {
 type RawAd = {
   id?: string | null;
   image?: { url?: string | null } | number | null;
-  laptopImage?: { url?: string | null } | number | null;
   mobileImage?: { url?: string | null } | number | null;
   alt?: string | null;
   url?: string | null;
@@ -57,7 +55,6 @@ export async function getFallbackAds(): Promise<FallbackAd[]> {
       return {
         id: a.id ?? String(i),
         img: raw.startsWith("http") ? raw : `${base}${raw}`,
-        laptopImg: mediaUrl(a.laptopImage, base),
         mobileImg: mediaUrl(a.mobileImage, base),
         alt: a.alt ?? "",
         url: a.url as string,

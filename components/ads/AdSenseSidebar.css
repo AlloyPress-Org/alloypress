@@ -3,7 +3,7 @@
    Used by: blog sidebar, tools pages
    ========================================================= */
 
-.ad-card {
+.ap-promo {
   display: flex;
   justify-content: center;
   width: 100%;
@@ -13,42 +13,42 @@
   overflow: hidden;
 }
 
-.ad-card[hidden] {
+.ap-promo[hidden] {
   display: none;
 }
 
-.ad-unit {
+.ap-promo-unit {
   display: inline-block;
 }
 
-.ad-unit iframe {
+.ap-promo-unit iframe {
   display: block;
   max-width: 100%;
 }
 
 /* ---- Blog sidebar: desktop only ---- */
-.ad--blog-sidebar .ad-unit {
+.ap-promo--blog .ap-promo-unit {
   width: 160px;
   height: 600px;
 }
 
 /* mobile: no blog ads, no request sent */
 @media (max-width: 820px) {
-  .ad--blog-sidebar {
+  .ap-promo--blog {
     display: none;
   }
 }
 
 /* ---- Tools: same slot, size per screen ---- */
 /* mobile + tablet */
-.ad--tool .ad-unit {
+.ap-promo--tool .ap-promo-unit {
   width: 300px;
   height: 250px;
 }
 
 /* desktop sidebar */
 @media (min-width: 1100px) {
-  .ad--tool .ad-unit {
+  .ap-promo--tool .ap-promo-unit {
     width: 160px;
     height: 600px;
   }
@@ -59,18 +59,18 @@
    ========================================================= */
 
 /* AdSense unit stays in the DOM (so a late "filled" can still replace us), just not visible */
-.ad-card.is-fallback .ad-unit {
+.ap-promo.is-fallback .ap-promo-unit {
   display: none;
 }
 
-.ad-card.is-fallback {
+.ap-promo.is-fallback {
   overflow: visible;
   align-items: flex-start;
   padding-top: 6px;
 }
 
 /* wrap = column width (blog ~230 / tools ~228), so the banner always matches the Share card */
-.ad-card.is-fallback .ad-fallback-wrap {
+.ap-promo.is-fallback .ap-promo-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -80,7 +80,7 @@
   flex: 1 1 100%;
 }
 
-.ad-card.is-fallback .ad-fallback-group {
+.ap-promo.is-fallback .ap-promo-group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -90,17 +90,18 @@
 }
 
 /* label row: no margins/padding, the gap above controls the spacing */
-.ad-card.is-fallback .ad-fallback-bar {
+.ap-promo.is-fallback .ap-promo-bar {
   display: flex;
   justify-content: flex-start;
   width: 100%;
+  box-sizing: border-box;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 0 0 8px !important; /* label ah left edge la irundhu ulla thallum, P cut aagaadhu */
   line-height: 1;
 }
 
 /* "Partner" label (BlogPostView.css is not loaded on tools pages, so styled here) */
-.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger {
+.ap-promo.is-fallback .ap-promo-bar .post-image-slot-badge-trigger {
   appearance: none;
   background: none;
   border: 0;
@@ -114,28 +115,32 @@
   cursor: pointer;
 }
 
-.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger:hover,
-.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger:focus-visible {
+.ap-promo.is-fallback .ap-promo-bar .post-image-slot-badge-trigger:hover,
+.ap-promo.is-fallback .ap-promo-bar .post-image-slot-badge-trigger:focus-visible {
   color: #aab2b8;
 }
 
-.ad-card.is-fallback .ad-fallback-bar .post-image-slot-badge-trigger:focus-visible {
+.ap-promo.is-fallback .ap-promo-bar .post-image-slot-badge-trigger:focus-visible {
   outline: 2px solid #16a34a;
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* banner: full column width, height follows the image (no crop, no stretch) */
 /* Ad top offset = everything above the banner (navbar + share card + label) */
-.ad--blog-sidebar {
+.ap-promo--blog {
   --ad-off: 280px;
+  /* NEW: space taken by sticky header + "Partner" label + gap + bottom breathing room.
+     Tweak this (5-10px) if your header height differs. */
+  --ad-fit-off: 130px;
 }
 
-.ad--tool {
+.ap-promo--tool {
   --ad-off: 160px;
+  /* NEW: navbar + label for tools pages */
+  --ad-fit-off: 110px;
 }
 
-.ad-fallback {
+.ap-promo-link {
   display: block;
   width: fit-content;
   max-width: 100%;
@@ -145,13 +150,18 @@
   overflow: hidden;
 }
 
-.ad-fallback img {
+/* banner: height fits the viewport (360px - 600px), width follows the 160:600 ratio.
+   Big monitors stay at 160 x 600, short laptops shrink so the full image is visible. */
+.ap-promo-link img {
   display: block;
-  width: auto;
-  max-width: 228px;
-  height: auto;
-  /* shrink with screen height, never smaller than 220px tall */
-  max-height: max(220px, calc(100vh - var(--ad-off)));
+  --ad-h: clamp(360px, calc(100dvh - var(--ad-fit-off)), 600px);
+  --ad-stretch: 1.12;
+  /* 1 = original ratio, 1.12 = 12% wider. 1.15 ku mela pogaadha */
+  height: var(--ad-h);
+  width: calc(var(--ad-h) * 160 / 600 * var(--ad-stretch));
+  aspect-ratio: auto;
+  object-fit: fill;
+  max-width: 100%;
 }
 
 /* =========================================================
@@ -202,7 +212,7 @@
   right: auto;
   bottom: auto;
   z-index: 2000;
-  max-width: calc(100vw - 16px);
+  max-width: calc(100% - 16px);
   pointer-events: none;
 }
 

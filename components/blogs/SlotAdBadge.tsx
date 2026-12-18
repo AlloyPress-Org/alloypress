@@ -43,12 +43,13 @@ export default function SlotAdBadge() {
 
     const r = trigger.getBoundingClientRect();
     const tipH = tipRef.current?.offsetHeight ?? 64;
-    const width = Math.min(TIP_WIDTH, window.innerWidth - EDGE * 2);
+    const vw = document.documentElement.clientWidth;
+    const width = Math.min(TIP_WIDTH, vw - EDGE * 2);
 
     // Start at the label's right edge, keep fully inside the viewport
     const left = Math.min(
       Math.max(EDGE, r.left),
-      window.innerWidth - width - EDGE,
+      vw - width - EDGE,
     );
 
     // Prefer ABOVE the label. Flip below only if there is no room.

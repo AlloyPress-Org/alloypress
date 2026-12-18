@@ -6916,17 +6916,17 @@ body.ap-lightbox-open [id*="webpushr"] {
    Blog sidebar: tighten the gap between "Share article" and the ad / fallback.
    Scoped to .single-post, so the tools pages are not affected.
    ========================================================================== */
-.single-post .article-sidebar .ad-card {
+.single-post .article-sidebar .ap-promo {
   margin: 0;
 }
 
-.single-post .article-sidebar .ad-card.is-fallback {
+.single-post .article-sidebar .ap-promo.is-fallback {
   padding-top: 0;
 }
 
 
 @media (min-width: 821px) and (max-width: 1180px) {
-  .single-post .article-sidebar .ad-card.is-fallback .ad-fallback-wrap {
+  .single-post .article-sidebar .ap-promo.is-fallback .ap-promo-wrap {
     max-width: 200px;   /* banner width on tablet */
   }
 }
@@ -7337,7 +7337,7 @@ body:has(.single-post) [class*="webpushr-bell"] {
   }
 
   /* Nothing sticks in the tablet right column; no Related reads box */
-  .single-post .article-sidebar > .ad-card {
+  .single-post .article-sidebar > .ap-promo {
     position: static;
     display: block;
     width: 160px;
@@ -7345,7 +7345,7 @@ body:has(.single-post) [class*="webpushr-bell"] {
     overflow: hidden;
   }
 
-  .single-post .article-sidebar .ad-card.is-fallback .ad-fallback-wrap {
+  .single-post .article-sidebar .ap-promo.is-fallback .ap-promo-wrap {
     max-width: 160px;
   }
 
@@ -7456,7 +7456,7 @@ body:has(.single-post) [class*="webpushr-bell"] {
     overflow: visible;
   }
 
-  .single-post .article-sidebar > .ad-card {
+  .single-post .article-sidebar > .ap-promo {
     position: sticky;
     top: var(--ap-stick-top);
     align-self: flex-start;
@@ -7465,12 +7465,12 @@ body:has(.single-post) [class*="webpushr-bell"] {
   }
 
   /* Reserve the ad height so the page does not jump */
-  .single-post .article-sidebar > .ad-card:not(.is-fallback):not([hidden]) {
+  .single-post .article-sidebar > .ap-promo:not(.is-fallback):not([hidden]) {
     min-height: 600px;
   }
 
   @media (max-height: 779px) {
-    .single-post .article-sidebar > .ad-card:not(.is-fallback):not([hidden]) {
+    .single-post .article-sidebar > .ap-promo:not(.is-fallback):not([hidden]) {
       min-height: 250px;
     }
   }
@@ -7880,7 +7880,7 @@ body:has(.single-post) [class*="webpushr-bell"] {
     align-self: stretch !important;
   }
 
-  .single-post .article-sidebar > .ad-card {
+  .single-post .article-sidebar > .ap-promo {
     position: sticky !important;
     top: var(--ap-stick-top);
     align-self: flex-start;

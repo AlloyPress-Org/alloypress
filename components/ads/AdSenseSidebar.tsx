@@ -115,17 +115,17 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
   const showFallback = mode === "fallback" && fallback;
 
   return (
-    <div className={`ad-card ${className}${showFallback ? " is-fallback" : ""}`} hidden={mode === "hidden"}>
+    <div className={`ap-promo ${className}${showFallback ? " is-fallback" : ""}`} hidden={mode === "hidden"}>
       <ins
         ref={adRef}
-        className="adsbygoogle ad-unit"
+        className="adsbygoogle ap-promo-unit"
         data-ad-client={client}
         data-ad-slot={slot}
       />
       {showFallback && (
-        <div className="ad-fallback-wrap">
-          <div className="ad-fallback-group">
-            <div className="ad-fallback-bar">
+        <div className="ap-promo-wrap">
+          <div className="ap-promo-group">
+            <div className="ap-promo-bar">
               <SlotAdBadge />
             </div>
             <a
@@ -134,25 +134,17 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
                 newTab: fallback.newTab,
                 followMode: fallback.followMode,
               })}
-              className="ad-fallback"
+              className="ap-promo-link"
               aria-label={fallback.alt}
             >
-              <picture>
-                {fallback.laptopImg && (
-                  <source
-                    media="(max-height: 1100px), (max-width: 1099px)"
-                    srcSet={fallback.laptopImg}
-                  />
-                )}
-                <img
-                  src={fallback.img}
-                  alt={fallback.alt}
-                  width={228}
-                  height={855}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
+              <img
+                src={fallback.img}
+                alt={fallback.alt}
+                width={160}
+                height={600}
+                loading="lazy"
+                decoding="async"
+              />
             </a>
           </div>
         </div>
@@ -199,6 +191,6 @@ export default function AdSenseSidebar({
   const slot = slotProp ?? process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID;
   if (!slot) return null;
   return (
-    <AdSlot slot={slot} className="ad--blog-sidebar" fallbacks={fallbacks} fallbackMedia="(min-width: 821px)" />
+    <AdSlot slot={slot} className="ap-promo--blog" fallbacks={fallbacks} fallbackMedia="(min-width: 821px)" />
   );
 }

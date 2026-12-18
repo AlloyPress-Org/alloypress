@@ -157,7 +157,7 @@ function Tick() {
 }
 
 /* ---------- Tool ad (one slot, size per screen) ----------
-   Same AdSense slot on every device. CSS (.ad--tool in AdSenseSidebar.css) sets the size:
+   Same AdSense slot on every device. CSS (.ap-promo--tool in AdSenseSidebar.css) sets the size:
    mobile 300×250 under the tool, desktop 160×600 in the sticky sidebar.
    The slot must be a Responsive display unit in AdSense. */
 
@@ -181,7 +181,7 @@ async function ToolAd() {
     <aside className="tl-ad tl-ad--tall" aria-label="Advertisement">
       <AdSlot
         slot={TOOL_AD_SLOT}
-        className="ad--tool"
+        className="ap-promo--tool"
         fallbacks={fallbacks}
         fallbackMedia="(min-width: 1100px)"
       />
