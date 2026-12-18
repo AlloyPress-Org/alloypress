@@ -36,6 +36,7 @@ export function pickWeighted(list: FallbackAd[]) {
 
 function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) {
   const adRef = useRef<HTMLModElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("pending");
   const [fallback, setFallback] = useState<FallbackAd | null>(null);
 
@@ -92,6 +93,22 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
       }, BLOCKED_AFTER_MS);
     };
 
+    // Ad blocker hid the <ins> with a CSS rule (display:none) while our wrapper is on screen.
+    // A hidden <ins> never intersects and has no width, so the checks above would wait forever
+    // and the slot would stay blank. Treat it as blocked and show the fallback.
+    const wrap = wrapRef.current;
+    const hiddenByBlocker = () =>
+      !!wrap && wrap.getClientRects().length > 0 && getComputedStyle(ad).display === "none";
+
+    const checkBlocked = () => {
+      if (done || !hiddenByBlocker()) return;
+      done = true;
+      window.clearTimeout(timer);
+      noAd();
+    };
+
+    const blockedTimers = [400, 1500, 3500].map((ms) => window.setTimeout(checkBlocked, ms));
+
     const intersectObs = new IntersectionObserver(
       (entries) => {
         inView = entries.some((e) => e.isIntersecting);
@@ -106,6 +123,7 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
 
     return () => {
       window.clearTimeout(timer);
+      blockedTimers.forEach(window.clearTimeout);
       statusObs.disconnect();
       intersectObs.disconnect();
       resizeObs.disconnect();
@@ -115,7 +133,11 @@ function AdUnit({ client, slot, className, fallbacks, fallbackMedia }: AdProps) 
   const showFallback = mode === "fallback" && fallback;
 
   return (
-    <div className={`ap-promo ${className}${showFallback ? " is-fallback" : ""}`} hidden={mode === "hidden"}>
+    <div
+      ref={wrapRef}
+      className={`ap-promo ${className}${showFallback ? " is-fallback" : ""}`}
+      hidden={mode === "hidden"}
+    >
       <ins
         ref={adRef}
         className="adsbygoogle ap-promo-unit"
