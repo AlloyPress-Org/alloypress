@@ -21,9 +21,9 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { textStateConfig } from '@/fields/textStateConfig'
 import { PasteImagesFeature } from '@/features/pasteImages/feature.server'
-import { fixUploadIds } from '@/hooks/fixUploadIds'
 import { sendWebPush } from '@/hooks/sendWebPush'
 import { buildReadAloudText, hashReadAloudText, readAloudEndpoint } from '@/endpoints/readAloud'
+import { fixUploadIds, keepRootNotEmpty } from '@/hooks/fixUploadIds'
 
 const isEditorOrAdmin: Access = ({ req }) => {
   const role = req.user?.role
@@ -457,7 +457,8 @@ const contentField: Field = {
   label: 'Content',
 
   hooks: {
-    beforeValidate: [({ value }) => fixUploadIds(value)],
+    beforeValidate: [({ value }) => keepRootNotEmpty(fixUploadIds(value))],
+    afterRead: [({ value }) => keepRootNotEmpty(value)],
   },
 
   editor: lexicalEditor({
