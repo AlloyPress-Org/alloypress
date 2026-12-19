@@ -328,11 +328,21 @@ async function hydrateContentMedia(
 // ============================================================
 // GET POST BY SLUG
 // ============================================================
+//
+// FIX: the same slug can exist in more than one URL section
+// (e.g. reviews/chatgpt, alternatives/chatgpt, blogs/chatgpt).
+// For published (non-draft) requests the query now also filters
+// by urlSection, so /blogs/<slug> only ever returns a post whose
+// section is "blogs" (listicle / informative included).
+// `section` defaults to "blogs"; the page passes "tutorial" once
+// to detect old /blogs/<tutorial-slug> URLs and redirect them.
+// ============================================================
 
 const getPost = cache(
   async (
     slug: string,
     isDraft = false,
+    section = "blogs",
   ): Promise<PostWithMeta | null> => {
     if (!isDraft) {
       const known = await getKnownPostSlugs();
@@ -347,6 +357,12 @@ const getPost = cache(
     );
 
     if (!isDraft) {
+      // FIX: slug alone is not unique across sections
+      params.set(
+        "where[urlSection][equals]",
+        section,
+      );
+
       params.set(
         "where[_status][equals]",
         "published",
@@ -586,6 +602,10 @@ export default async function BlogPostPage({
         />
       );
     }
+
+    // Old /blogs/<slug> URL of a tutorial post -> /tutorial/<slug>
+    const tutorialPost = await getPost(slug, false, "tutorial");
+    if (tutorialPost) permanentRedirect(`/tutorial/${slug}`);
 
     const target = await resolveRedirect(`/blogs/${slug}`);
     if (target) permanentRedirect(target);

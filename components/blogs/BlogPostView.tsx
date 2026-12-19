@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import FaqAccordion from './FaqAccordion'
 import ImageSlider from './ImageSlider'
+import ZoomViewer from './ZoomViewer'
 import { extractFaqs } from '@/lib/faq-from-html'
 import AdSenseSidebar from "@/components/ads/AdSenseSidebar";
 import AdSenseInArticle from "@/components/ads/AdSenseInArticle";
@@ -184,6 +185,14 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
   const [height, setHeight] = useState(60);
   /* Iframe kulla lightbox open aana, iframe-a full screen aakkanum */
   const [fullscreen, setFullscreen] = useState(false);
+  /* Lightbox image click -> zoom viewer (zoom in / out / drag), opened in the page, not in the iframe */
+  const [zoomed, setZoomed] = useState<{
+    src: string;
+    alt: string;
+    origin?: { left: number; top: number; width: number; height: number; radius: number };
+    start?: { s: number; px: number; py: number };
+  } | null>(null);
+  const closeZoom = useCallback(() => setZoomed(null), []);
 
   const srcDoc = useMemo(
     () => `<!doctype html>
@@ -278,6 +287,35 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
     subtree: true, childList: true, attributes: true, attributeFilter: ["class"]
   });
 
+  // Click / mouse wheel up on a lightbox image -> ask the page to open the zoom viewer
+  // (the viewer opens exactly where this image is, same size, then zooms from there)
+  var LB_IMG = ".apcmp-lb img, .apcar-lb img";
+  var zoomCss = document.createElement("style");
+  zoomCss.textContent = LB_IMG + "{cursor:zoom-in}";
+  document.head.appendChild(zoomCss);
+  function zoomMsg(img, e, zoom) {
+    var r = img.getBoundingClientRect();
+    var m = {
+      type: "apx-zoom", id: id, src: img.currentSrc || img.src, alt: img.alt || "",
+      rect: { left: r.left, top: r.top, width: r.width, height: r.height,
+              radius: parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0 },
+      px: e.clientX, py: e.clientY
+    };
+    if (zoom) m.zoom = zoom;
+    parent.postMessage(m, "*");
+  }
+  document.addEventListener("wheel", function (e) {
+    var img = e.target && e.target.closest ? e.target.closest(LB_IMG) : null;
+    if (!img || !(img.currentSrc || img.src) || e.deltaY >= 0) return;
+    e.preventDefault();
+    zoomMsg(img, e, 1.25);
+  }, { passive: false });
+  document.addEventListener("click", function (e) {
+    var img = e.target && e.target.closest ? e.target.closest(LB_IMG) : null;
+    if (!img || !(img.currentSrc || img.src)) return;
+    zoomMsg(img, e, 0);
+  });
+
   window.addEventListener("load", send);
   window.addEventListener("resize", send);
   document.addEventListener("DOMContentLoaded", send);
@@ -323,6 +361,36 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
 
       if (e.data.type === "apx-fullscreen") {
         setFullscreen(e.data.open === true);
+        return;
+      }
+
+      if (e.data.type === "apx-zoom") {
+        const src = String(e.data.src || "");
+        if (/^(https?:|data:image\/)/i.test(src)) {
+          const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+          const r = e.data.rect || {};
+          const zoom = num(e.data.zoom);
+          const next = {
+            src,
+            alt: String(e.data.alt || "").slice(0, 300),
+            origin:
+              num(r.width) > 20 && num(r.height) > 20
+                ? {
+                  left: num(r.left),
+                  top: num(r.top),
+                  width: num(r.width),
+                  height: num(r.height),
+                  radius: Math.min(40, Math.max(0, num(r.radius))),
+                }
+                : undefined,
+            start: zoom > 1 && zoom <= 5 ? { s: zoom, px: num(e.data.px), py: num(e.data.py) } : undefined,
+          };
+          // fast wheel = many messages: the first one decides where the viewer opens
+          setZoomed((current) => current ?? next);
+          // keyboard focus must leave the iframe, otherwise Esc would not reach the viewer
+          ref.current?.blur();
+          window.focus();
+        }
         return;
       }
 
@@ -449,6 +517,8 @@ function SandboxedHtml({ html, title }: { html: string; title: string }) {
           }),
         }}
       />
+
+      {zoomed ? <ZoomViewer src={zoomed.src} alt={zoomed.alt} origin={zoomed.origin} start={zoomed.start} onClose={closeZoom} /> : null}
     </div>
   );
 }

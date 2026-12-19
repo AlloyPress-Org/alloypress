@@ -643,6 +643,11 @@ const hydrateContentMedia = cache(
 //
 // workflowStatus is used because that is the actual publishing
 // field in the current AlloyPress Payload data.
+//
+// FIX: the same slug can exist in more than one URL section
+// (e.g. reviews/chatgpt and alternatives/chatgpt). The query now
+// filters by urlSection (set by the Posts beforeValidate hook), so
+// the correct post is returned instead of "first slug match".
 // ============================================================
 
 const getPost = cache(
@@ -676,6 +681,12 @@ const getPost = cache(
     params.set(
       "where[slug][equals]",
       slug,
+    );
+
+    // FIX: match the URL section too (slug alone is not unique)
+    params.set(
+      "where[urlSection][equals]",
+      category,
     );
 
     params.set(
@@ -789,21 +800,8 @@ const getPost = cache(
       return null;
     }
 
-    // ----------------------------------------------------------
-    // VERIFY CATEGORY
-    // ----------------------------------------------------------
-
-    const postCategory =
-      typeof post.category ===
-        "object"
-        ? post.category?.slug
-        : null;
-
-    if (
-      postCategory !== category
-    ) {
-      return null;
-    }
+    // (Old "VERIFY CATEGORY" check removed: urlSection is now
+    //  matched inside the query itself.)
 
     // ----------------------------------------------------------
     // HYDRATE ONLY NESTED CONTENT MEDIA
