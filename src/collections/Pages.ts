@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 import { pageAfterChange, pageAfterDelete } from '@/hooks/revalidateWeb'
+import { indexNowPageAfterChange, indexNowPageAfterDelete } from '@/hooks/indexNow'
 import { hasInternalKey } from '@/access/internalKey'
 
 // ==========================================================
@@ -51,8 +52,8 @@ export const Pages: CollectionConfig = {
   slug: 'pages',
 
   hooks: {
-    afterChange: [pageAfterChange],
-    afterDelete: [pageAfterDelete],
+    afterChange: [pageAfterChange, indexNowPageAfterChange],
+    afterDelete: [pageAfterDelete, indexNowPageAfterDelete],
   },
 
   admin: {

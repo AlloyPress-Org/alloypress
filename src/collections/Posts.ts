@@ -22,6 +22,7 @@ import {
 import { textStateConfig } from '@/fields/textStateConfig'
 import { PasteImagesFeature } from '@/features/pasteImages/feature.server'
 import { sendWebPush } from '@/hooks/sendWebPush'
+import { indexNowAfterChange, indexNowAfterDelete, indexNowBeforeChange } from '@/hooks/indexNow'
 import { buildReadAloudText, hashReadAloudText, readAloudEndpoint } from '@/endpoints/readAloud'
 import { fixUploadIds, keepRootNotEmpty } from '@/hooks/fixUploadIds'
 
@@ -1386,6 +1387,7 @@ export const Posts: CollectionConfig = {
         }
         return data
       },
+      indexNowBeforeChange,
     ],
 
     afterChange: [
@@ -1440,11 +1442,13 @@ export const Posts: CollectionConfig = {
           )
         }
       },
+      indexNowAfterChange,
     ],
     afterDelete: [
       async ({ doc, req }) => {
         await triggerWebRevalidation(doc, req)
       },
+      indexNowAfterDelete,
     ],
   },
 
