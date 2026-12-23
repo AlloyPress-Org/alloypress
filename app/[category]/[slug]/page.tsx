@@ -1141,6 +1141,7 @@ export default async function CategoryPostPage({
         modifiedAt: post.updatedAt || post.publishedAt,
         category: categoryLabel,
         authorName: post.author?.name,
+        type: category === "news" ? "NewsArticle" : "BlogPosting",
       }),
       breadcrumb,
       faqs.length ? createFAQSchema(faqs, articleUrl) : null,

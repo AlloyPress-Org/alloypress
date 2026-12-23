@@ -165,13 +165,12 @@ export default async function AuthorPage() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Person",
-        "@id": `${authorUrl}#person`,
+        "@type": "Organization",
+        "@id": `${authorUrl}#team`,
         name: AUTHOR.name,
         url: authorUrl,
-        jobTitle: AUTHOR.role,
         description: AUTHOR.bio,
-        worksFor: {
+        parentOrganization: {
           "@type": "Organization",
           "@id": `${SITE_URL}/#organization`,
           name: "AlloyPress",
@@ -707,6 +706,9 @@ export default async function AuthorPage() {
               </Link>
               <Link href="/reviews" className="cta-secondary">
                 Browse reviews
+              </Link>
+              <Link href="/contact-us" className="cta-secondary">
+                Contact the team
               </Link>
             </div>
           </div>

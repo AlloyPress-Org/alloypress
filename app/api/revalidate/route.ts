@@ -168,6 +168,7 @@ export async function POST(request: NextRequest) {
       tags.add(`post:${slug}`);
       paths.add(`/blogs/${slug}`);
       paths.add("/sitemap.xml");
+      paths.add("/news-sitemap.xml");
       paths.add("/");
       if (author) tags.add(`author:${author}`);
 

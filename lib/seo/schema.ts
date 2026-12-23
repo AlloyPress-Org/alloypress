@@ -50,7 +50,7 @@ export type ArticleSchemaInput = {
   authorName?: string | null;
   authorUrl?: string | null;
   wordCount?: number | null;
-  type?: "Article" | "BlogPosting";
+  type?: "Article" | "BlogPosting" | "NewsArticle";
 };
 
 export type PageSchemaInput = {
@@ -394,6 +394,8 @@ export function createItemListSchema(
 // ARTICLE / BLOG POST
 // ============================================================
 
+const TEAM_NAME = "AlloyPress Team";
+
 export function createArticleSchema(
   input: ArticleSchemaInput,
 ): SchemaNode {
@@ -432,15 +434,19 @@ export function createArticleSchema(
 
     inLanguage: SITE_LANGUAGE,
 
-    author: authorName
-      ? compactObject({
-          "@type": "Person",
-          name: authorName,
-          url: authorUrl || undefined,
-        })
-      : {
-          "@id": ORGANIZATION_ID,
-        },
+    // Team byline = Organization + team author page. Thani author vandha Person.
+    author:
+      !authorName || authorName === TEAM_NAME
+        ? {
+            "@type": "Organization",
+            name: TEAM_NAME,
+            url: buildSiteUrl("/author/alloypress"),
+          }
+        : compactObject({
+            "@type": "Person",
+            name: authorName,
+            url: authorUrl || undefined,
+          }),
   };
 
   if (description) {
