@@ -18,6 +18,8 @@ import {
   UnderlineFeature,
   InlineToolbarFeature,
   lexicalEditor,
+  UnorderedListFeature,
+  OrderedListFeature,
 } from '@payloadcms/richtext-lexical'
 import { textStateConfig } from '@/fields/textStateConfig'
 import { PasteImagesFeature } from '@/features/pasteImages/feature.server'
@@ -704,6 +706,8 @@ const contentField: Field = {
                     BoldFeature(),
                     ItalicFeature(),
                     UnderlineFeature(),
+                    UnorderedListFeature(),
+                    OrderedListFeature(),
                     LinkFeature({
                       fields: buildLinkFeatureFields,
                     }),
