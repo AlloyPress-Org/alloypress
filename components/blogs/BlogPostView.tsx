@@ -1078,24 +1078,47 @@ function hasRichBody(value: any): boolean {
   );
 }
 
+function renderRichNode(node: any, key: number): ReactNode {
+  if (!node) return null;
+
+  if (node.type === "linebreak") return <br key={key} />;
+
+  if (node.type === "list") {
+    const Tag = node.listType === "number" ? "ol" : "ul";
+
+    return (
+      <Tag key={key}>
+        {(node.children || []).map((item: any, i: number) => {
+          // Nested list irundha extra bullet-a hide pannum
+          const nestedOnly = item.children?.[0]?.type === "list";
+
+          return (
+            <li key={i} style={nestedOnly ? { listStyle: "none" } : undefined}>
+              {(item.children || []).map(renderRichNode)}
+            </li>
+          );
+        })}
+      </Tag>
+    );
+  }
+
+  return <InlineText key={key} node={node} />;
+}
+
 function StyledBoxRichBody({ value }: { value: any }) {
-  const paragraphs = Array.isArray(value?.root?.children)
+  const blocks = Array.isArray(value?.root?.children)
     ? value.root.children
     : [];
 
   return (
     <>
-      {paragraphs.map((p: any, i: number) => (
-        <p key={i}>
-          {(p.children || []).map((child: any, j: number) =>
-            child?.type === "linebreak" ? (
-              <br key={j} />
-            ) : (
-              <InlineText key={j} node={child} />
-            )
-          )}
-        </p>
-      ))}
+      {blocks.map((block: any, i: number) =>
+        block.type === "list" ? (
+          renderRichNode(block, i)
+        ) : (
+          <p key={i}>{(block.children || []).map(renderRichNode)}</p>
+        )
+      )}
     </>
   );
 }
