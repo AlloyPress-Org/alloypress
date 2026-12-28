@@ -652,7 +652,8 @@ export default function NavbarShell({ featuredArticle }: NavbarProps) {
       <div className="site-header-inner">
         <Link href="/" className="brand-logo" onClick={() => trackNav("Logo")}>
           <Image
-            src="/ap-icons.png"
+            src="/ap-icons-96.png"
+            unoptimized
             alt="AlloyPress"
             width={34}
             height={34}

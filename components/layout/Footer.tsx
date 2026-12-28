@@ -225,7 +225,8 @@ export default function Footer() {
             <div className="footer-brand">
               <Link href="/" className="footer-logo">
                 <Image
-                  src="/ap-icons.png"
+                  src="/ap-icons-96.png"
+                  unoptimized
                   alt="AlloyPress"
                   width={34}
                   height={34}
@@ -267,7 +268,8 @@ export default function Footer() {
                 rel="noopener noreferrer"
               >
                 <Image
-                  src="/Google.png"
+                  src="/google-icon-96.png"
+                  unoptimized
                   alt=""
                   width={18}
                   height={18}

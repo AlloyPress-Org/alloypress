@@ -558,6 +558,14 @@ export async function generateMetadata({
 // PAGE
 // ============================================================
 
+// Without generateStaticParams a [slug] route renders on every request.
+// Empty list = build nothing now, render on first visit, then cache.
+export const revalidate = 604800; // 7 days
+
+export async function generateStaticParams() {
+  return [];
+}
+
 export default async function BlogPostPage({
   params,
 }: {
