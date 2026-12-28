@@ -1021,6 +1021,14 @@ export async function generateMetadata({
 // Doing so opts the whole route into dynamic rendering, which makes the
 // server answer with `Cache-Control: no-store` and Cloudflare BYPASS.
 // Draft/live preview lives on /preview/blogs/[slug] instead.
+// Without generateStaticParams a [slug] route renders on every request.
+// Empty list = build nothing now, render on first visit, then cache.
+export const revalidate = 604800; // 7 days
+
+export async function generateStaticParams() {
+  return [];
+}
+
 export default async function CategoryPostPage({
   params,
 }: {
