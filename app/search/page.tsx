@@ -27,13 +27,21 @@ import { postHref } from "@/lib/post-href";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Search",
-  description:
-    "Search AlloyPress for AI tool reviews, comparisons, alternatives, news and guides.",
-  canonicalPath: "/search",
-  robots: { index: false, follow: true },
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const { q = "" } = await searchParams;
+
+  return buildPageMetadata({
+    title: "Search",
+    description:
+      "Search AlloyPress for AI tool reviews, comparisons, alternatives, news and guides.",
+    canonicalPath: "/search",
+    robots: { index: !q.trim(), follow: true },
+  });
+}
 
 type SearchParams = Promise<{
   q?: string;

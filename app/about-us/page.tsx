@@ -69,16 +69,16 @@ const breadcrumbSchema = {
 };
 
 const stats = [
-  ["AI-cited", "Our pages appear in answers from ChatGPT, Perplexity, Gemini and Google AI Overviews"],
-  ["250+", "AI tools tested and published"],
+  ["390k+", "Citations in Google's generative AI answers"],
+  ["350+", "AI tools tested and published"],
   ["100%", "Independent editorial verdicts"],
   ["1,000+ hrs", "Hands-on AI tool testing"],
 ];
 
 const storyParagraphs = [
-  "AlloyPress started from a practical frustration. We are a team of SEO and digital marketing professionals who spent years working with and for AI tool companies. As we tested tools for clients, wrote content about them, and evaluated competitors, we kept running into the same problem.",
-  "There was no reliable, independent source that actually tested AI tools hands-on and told you honestly which ones were worth using. Most reviews were surface-level. Many were based on vendor information rather than real use.",
-  "Today AlloyPress is a dedicated team with deep backgrounds across SEO, digital marketing, content, advertising, social media, and business. That experience shapes how we test tools, what we look for, and how honestly we write about what we find.",
+  "AlloyPress started as a general press site covering many topics. Then we began using AI tools every day, and choosing one was harder than it should be. It was hard to know what a tool really did, how to use it, or how two of them compared.",
+  "Working with and for AI tool companies showed us how many people were searching for the same answers, and that no independent source was testing tools hands-on. Most reviews were surface-level or built on vendor information.",
+  "So we turned AlloyPress into the testing site we wished we had.",
 ];
 
 const problems = [
@@ -87,59 +87,22 @@ const problems = [
   ["Paying for several tools just to guess", "Fair, side-by-side comparisons"],
 ];
 
-const storyTags = [
-  "SEO",
-  "Digital Marketing",
-  "Content Writing",
-  "Advertising",
-  "Social Media",
-  "Business Strategy",
-  "AI Tool Testing",
-];
-
-const principles = [
-  {
-    number: "01",
-    label: "TEST",
-    title: "We test before we write",
-    text: "Every tool we cover is approached with real hands-on testing wherever practical, so recommendations are based on actual use.",
-  },
-  {
-    number: "02",
-    label: "HONEST",
-    title: "We call it as we see it",
-    text: "If a tool has limitations, we say so. If something works exceptionally well, we explain why.",
-  },
-  {
-    number: "03",
-    label: "CURRENT",
-    title: "We keep things updated",
-    text: "AI changes quickly. Models, features, pricing, and capabilities evolve constantly, so useful information has to evolve too.",
-  },
-  {
-    number: "04",
-    label: "HUMAN",
-    title: "We write for people",
-    text: "Clear answers, practical context, and useful recommendations come before unnecessary jargon or algorithm-first writing.",
-  },
-];
-
 const contentTypes = [
   ["01", "AI Tool Reviews", "Hands-on evaluations of features, workflow, pricing, limitations, and real-world usefulness.", "REVIEWS", "/reviews"],
-  ["02", "AI Guides and Tutorials", "Practical explanations that help readers understand and use AI without unnecessary complexity.", "BLOGS", "/blogs"],
-  ["03", "AI Alternatives", "Useful alternatives when the obvious choice is not the right fit for a reader.", "ALTERNATIVES", "/alternatives"],
-  ["04", "AI Comparisons", "Side-by-side analysis designed to make choosing between AI tools easier.", "COMPARISONS", "/comparisons"],
-  ["05", "AI News and Updates", "Important launches, product changes, announcements, and developments across AI.", "NEWS", "/news"],
-  ["06", "AI Education", "Clear explanations of AI concepts, trends, terminology, and technologies.", "LEARN", "/blogs"],
+  ["02", "Best AI Tools Lists", "The tools we tested for one job, ranked on what we saw.", "BEST OF", "/blogs/listicles"],
+  ["03", "AI Guides and Tutorials", "Practical explanations that help readers understand and use AI without unnecessary complexity.", "BLOGS", "/blogs"],
+  ["04", "AI Alternatives", "Useful alternatives when the obvious choice is not the right fit for a reader.", "ALTERNATIVES", "/alternatives"],
+  ["05", "AI Comparisons", "Side-by-side analysis designed to make choosing between AI tools easier.", "COMPARISONS", "/comparisons"],
+  ["06", "AI News and Updates", "Important launches, product changes, announcements, and developments across AI.", "NEWS", "/news"],
+  ["07", "AI Education", "Clear explanations of AI concepts, trends, terminology, and technologies.", "LEARN", "/blogs"],
 ];
 
 const standards = [
   ["01", "Testing", "Real hands-on testing", "When we review a product, we use it ourselves and evaluate it in practical scenarios, not guided demos or vendor walkthroughs."],
-  ["02", "Integrity", "Paid or organic, same standard", "Commercial relationships should never change the standard used to evaluate a product."],
-  ["03", "Honesty", "Limitations are included", "Readers deserve to know what may not work before they make a decision."],
-  ["04", "Accuracy", "Updated when things change", "Important information should be reviewed and refreshed when meaningful product changes happen."],
-  ["05", "Independence", "No backdoor rankings", "Editorial decisions are based on usefulness and evidence, not placement payments."],
-  ["06", "Readers", "Written for humans", "Useful context and practical answers come before unnecessary optimisation or filler."],
+  ["02", "Honesty", "Limitations are included", "Readers deserve to know what may not work before they make a decision."],
+  ["03", "Accuracy", "Updated when things change", "Important information should be reviewed and refreshed when meaningful product changes happen."],
+  ["04", "Independence", "No paid rankings", "Commercial relationships never change the standard we use. Brands can ask to be tested, but no one can pay for a ranking or a verdict."],
+  ["05", "Readers", "Written for humans", "Useful context and practical answers come before unnecessary optimisation or filler."],
 ];
 
 const team = [
@@ -148,13 +111,13 @@ const team = [
   ["Content and Editorial", "Experienced writers and editors who understand the difference between a useful recommendation and a sponsored-sounding overview."],
   ["Business and Strategy", "We understand the commercial context around AI tools: pricing models, competitive positioning, and what matters to teams buying them."],
   ["Social Media", "Direct experience managing social media for brands helps us evaluate AI social tools, content tools, and scheduling platforms."],
-  ["AI Tool Testing", "Structured, consistent frameworks applied across 250+ tools over time."],
+  ["AI Tool Testing", "Structured, consistent frameworks applied across 350+ tools over time."],
 ];
 
 const audiences = [
-  ["⌘", "Developers", "Coding assistants, automation tools, APIs, and practical AI workflows."],
   ["✦", "Content creators", "Writing, design, marketing, video, and creative AI workflows."],
   ["◈", "Business owners", "AI tools that can improve productivity and everyday operations."],
+  ["⌘", "Developers", "Coding assistants, automation tools, APIs, and practical AI workflows."],
   ["○", "Everyday users", "People who want useful AI without the technical overload."],
 ];
 
@@ -171,7 +134,7 @@ const workPaths = [
   {
     label: "Article inclusion",
     title: "Get featured in a roundup",
-    text: "Hands-on testing by our editorial team, evaluation against the criteria for that category, and a dedicated write-up based entirely on what we find. Position is based on test results, not payment.",
+    text: "Hands-on testing by our editorial team, evaluation against the criteria for that category, and a dedicated write-up based entirely on what we find.",
     href: "/submit-your-ai-tool",
     cta: "Get Featured",
     primary: false,
@@ -180,7 +143,7 @@ const workPaths = [
   {
     label: "Testing partnership",
     title: "Ongoing testing and feedback",
-    text: "We work with a small number of AI teams as a regular testing partner: structured evaluations, product feedback, competitive benchmarking and SEO input. You can start with one cycle.",
+    text: "We work with a select group of AI teams as a regular testing partner: structured evaluations, product feedback, competitive benchmarking and SEO input. You can start with one cycle.",
     href: "/testing-partner",
     cta: "Explore partnerships",
     primary: true,
@@ -536,28 +499,24 @@ const styles = `
   content: "01 / STORY";
 }
 
-.about-mission .about-section-head::after {
-  content: "02 / MISSION";
-}
-
 .about-content-section .about-section-head::after {
-  content: "03 / PUBLISHING";
+  content: "02 / PUBLISHING";
 }
 
 .about-standards .about-section-head::after {
-  content: "04 / TRUST";
+  content: "03 / TRUST";
 }
 
 .about-team .about-section-head::after {
-  content: "05 / TEAM";
+  content: "04 / TEAM";
 }
 
 .about-audience .about-section-head::after {
-  content: "06 / READERS";
+  content: "05 / READERS";
 }
 
 .about-work .about-section-head::after {
-  content: "07 / CONTACT";
+  content: "06 / CONTACT";
 }
 
 .about-section-head h2 {
@@ -604,13 +563,6 @@ const styles = `
 
 .about-story-copy p:last-of-type {
   margin-bottom: 0;
-}
-
-.about-story-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--text-xs);
-  margin-top: 26px;
 }
 
 .about-problem {
@@ -674,85 +626,12 @@ const styles = `
   letter-spacing: .06em;
 }
 
-.about-principles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--text-xs);
-}
-
-.about-principle {
-  position: relative;
-  min-height: 205px;
-  padding: 22px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--text-md);
-  background: var(--card);
-  transition:
-    transform .28s ease,
-    border-color .28s ease,
-    box-shadow .28s ease;
-}
-
-.about-principle::before {
-  content: "";
-  position: absolute;
-  top: var(--text-md);
-  right: var(--text-md);
-  width: var(--text-3xl);
-  height: var(--text-2xl);
-  background:
-    linear-gradient(
-      90deg,
-      transparent 0 65%,
-      color-mix(in srgb, var(--brand) 20%, transparent) 65% 67%,
-      transparent 67%
-    ),
-    linear-gradient(
-      color-mix(in srgb, var(--brand) 20%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 100% 100%, 100% var(--text-xs);
-}
-
-.about-principle::after {
-  content: attr(data-number);
-  position: absolute;
-  right: var(--text-md);
-  top: var(--text-3xl);
-  color: color-mix(in srgb, var(--foreground) 6%, transparent);
-  font: 700 var(--text-4xl) var(--font-ui);
-  letter-spacing: -.08em;
-}
-
-.about-principle:hover {
-  transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--brand) 32%, transparent);
-  box-shadow: var(--shadow-md);
-}
-
 .about-card-meta {
   position: relative;
   z-index: 2;
   color: var(--brand);
   font: 600 var(--text-xs) var(--font-mono);
   letter-spacing: .12em;
-}
-
-.about-principle h3 {
-  position: relative;
-  z-index: 2;
-  margin: var(--text-4xl) 0 0;
-  font: 600 var(--text-md)/1.25 var(--font-ui);
-  letter-spacing: -.025em;
-}
-
-.about-principle p {
-  position: relative;
-  z-index: 2;
-  margin: var(--text-xs) 0 0;
-  color: var(--text-secondary);
-  font: 400 var(--text-sm)/1.65 var(--font-body);
 }
 
 .about-content-section {
@@ -1217,6 +1096,50 @@ a.about-content-row {
   border-color: color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
+.about-standards-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--text-xl);
+  margin-top: var(--text-xl);
+}
+
+.about-standards-links a,
+.about-contact-card a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-contact {
+  padding: 0 0 72px;
+}
+
+.about-contact-card {
+  padding: var(--text-2xl);
+  border: 1px solid var(--border);
+  border-radius: var(--text-md);
+  background: var(--card);
+}
+
+.about-contact-card h2 {
+  margin: 0;
+  font: 700 var(--text-xl)/1.3 var(--font-ui);
+}
+
+.about-contact-card p {
+  margin: var(--text-xs) 0 0;
+  color: var(--text-secondary);
+  font: 400 var(--text-md)/1.7 var(--font-body);
+}
+
+.about-contact-card small {
+  display: block;
+  margin-top: var(--text-md);
+  color: var(--text-secondary);
+  font: 500 var(--text-xs) var(--font-mono);
+}
+
 @media (max-width: 980px) {
   .about-hero-grid,
   .about-story-grid {
@@ -1226,10 +1149,6 @@ a.about-content-row {
 
   .about-signal {
     max-width: 620px;
-  }
-
-  .about-principles {
-    grid-template-columns: repeat(2, 1fr);
   }
 
   .about-audience-grid {
@@ -1336,16 +1255,11 @@ a.about-content-row {
     right: var(--text-md);
   }
 
-  .about-principles,
   .about-standards-grid,
   .about-audience-grid,
   .about-team-grid,
   .about-work-grid {
     grid-template-columns: 1fr;
-  }
-
-  .about-principle {
-    min-height: 190px;
   }
 
   .about-story-copy p {
@@ -1384,7 +1298,6 @@ a.about-content-row {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-principle,
   .about-standard,
   .about-audience-card,
   .about-team-card,
@@ -1427,17 +1340,6 @@ html[data-theme="light"] .about-button-secondary {
 .about-hero-description,
 .about-signal p,
 .about-section-head p,
-.about-principle p,
-.about-story-copy p,
-.about-content-main p,
-.about-standard p,
-.about-team-card p,
-.about-work-card p,
-.about-audience-card p {
-  opacity: 1;
-  text-shadow: none;
-  text-wrap: pretty;
-}
 `;
 
 export default function AboutPage() {
@@ -1474,9 +1376,9 @@ export default function AboutPage() {
               </h1>
 
               <p className="about-hero-description">
-                AlloyPress is an independent AI editorial publication. We test
-                AI tools hands-on, write about what we actually find, and help
-                readers make better decisions without expensive trial and error.
+                AlloyPress is an independent AI publication. We test tools
+                hands-on and tell you what we find, so you can choose without
+                paying for the wrong one first.
               </p>
             </div>
 
@@ -1490,7 +1392,7 @@ export default function AboutPage() {
                 <span className="about-signal-number">01</span>
                 <div>
                   <strong>Alloy</strong>
-                  <p>A stronger mix of ideas, evidence, testing, and context.</p>
+                  <p>A mix of metals, and for us a mix of ideas, evidence, testing and context.</p>
                 </div>
               </div>
 
@@ -1542,9 +1444,9 @@ export default function AboutPage() {
               <div>
                 <div className="about-kicker">How we started</div>
                 <h2>
-                  Built by people who tested
+                  We built the site
                   <br />
-                  <span className="about-accent">AI tools for a living.</span>
+                  <span className="about-accent">we wished we had.</span>
                 </h2>
               </div>
             </div>
@@ -1554,14 +1456,6 @@ export default function AboutPage() {
                 {storyParagraphs.map((paragraph) => (
                   <p key={paragraph.slice(0, 40)}>{paragraph}</p>
                 ))}
-
-                <div className="about-story-tags">
-                  {storyTags.map((tag) => (
-                    <span className="about-content-tag" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               <aside className="about-problem" aria-label="What we set out to fix">
@@ -1578,40 +1472,6 @@ export default function AboutPage() {
         </section>
 
         {/* =====================================================
-            MISSION
-            ===================================================== */}
-        <section className="about-section about-mission">
-          <div className="about-container">
-            <div className="about-section-head">
-              <div>
-                <div className="about-kicker">Our mission</div>
-                <h2>
-                  AI info simplified
-                  <br />
-                  <span className="about-accent">for everyone.</span>
-                </h2>
-              </div>
-            </div>
-
-            <div className="about-principles">
-              {principles.map((item) => (
-                <article
-                  className="about-principle"
-                  data-number={item.number}
-                  key={item.number}
-                >
-                  <div className="about-card-meta">
-                    {item.number} · {item.label}
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================
             WHAT WE PUBLISH
             ===================================================== */}
         <section className="about-section about-content-section">
@@ -1620,7 +1480,7 @@ export default function AboutPage() {
               <div>
                 <div className="about-kicker">What we publish</div>
                 <h2>
-                  Six types of content,
+                  Seven types of content,
                   <br />
                   <span className="about-accent">one standard.</span>
                 </h2>
@@ -1679,6 +1539,11 @@ export default function AboutPage() {
                 </article>
               ))}
             </div>
+
+            <div className="about-standards-links">
+              <Link href="/how-we-test">Read how we test</Link>
+              <Link href="/editorial-policy">Editorial policy</Link>
+            </div>
           </div>
         </section>
 
@@ -1733,7 +1598,12 @@ export default function AboutPage() {
             </div>
 
             <p className="about-reach">
-              <strong>6.1M+ Google Search visibility</strong> across our top 5
+              For creators and business owners choosing which AI tool to pay
+              for.
+            </p>
+
+            <p className="about-reach">
+              <strong>8M+ Google Search visibility</strong> across our top 5
               pages.
             </p>
 
@@ -1768,7 +1638,8 @@ export default function AboutPage() {
               <p>
                 Whether you want your tool covered, reviewed in depth, or need
                 an ongoing testing partner, each path is separate and has a
-                clear process behind it.
+                clear process behind it. Fees cover our testing time. They
+                never buy a ranking or a verdict.
               </p>
             </div>
 
@@ -1794,6 +1665,23 @@ export default function AboutPage() {
                   </Link>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            CONTACT STRIP (update the date when this page changes)
+            ===================================================== */}
+        <section className="about-contact">
+          <div className="about-container">
+            <div className="about-contact-card">
+              <h2>Questions, a correction or a tool we should test?</h2>
+              <p>
+                Write to{" "}
+                <a href="mailto:contact@alloypress.com">contact@alloypress.com</a>.
+                If we got something wrong, tell us and we will check it.
+              </p>
+              <small>Last updated: December 2026</small>
             </div>
           </div>
         </section>

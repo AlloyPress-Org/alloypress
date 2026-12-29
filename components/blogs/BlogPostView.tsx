@@ -4433,7 +4433,16 @@ export default function BlogPostView({
 
                 {/* RIGHT — featured image */}
                 {articleImage ? (
-                  <figure className="hero-image">
+                  <figure
+                    className="hero-image"
+                    style={{ cursor: "zoom-in" }}
+                    onClick={() =>
+                      setLightbox({
+                        slides: [{ src: articleImage, alt: post?.featuredImage?.alt || post?.title || "" }],
+                        index: 0,
+                      })
+                    }
+                  >
                     <SmartImage
                       src={articleImage}
                       alt={

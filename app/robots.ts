@@ -15,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/api/",
           "/admin/",
-          "/search",
+          "/search?",
           "/*?*preview=*",
           "/*?*_status=draft",
         ],

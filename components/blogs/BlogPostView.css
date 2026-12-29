@@ -7486,14 +7486,14 @@ body:has(.single-post) [class*="webpushr-bell"] {
 
   /* Top section: text left, 3:2 image right */
   .single-post .post-hero-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
     gap: 48px;
   }
 
   .single-post .hero-image {
     justify-self: end;
     width: 100%;
-    max-width: 480px;
+    max-width: 600px;
   }
 
   .single-post .hero-image img {
